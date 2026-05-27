@@ -7,520 +7,332 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <style>
-    /* ── CSS Variables ── */
     :root {
-      --pink:        #F8B4C2;
-      --pink-dark:   #e8899a;
-      --ivory:       #FFF8F0;
-      --ivory-dark:  #F5EDE0;
-      --gold:        #D4AF37;
-      --gold-light:  #F0D878;
-      --rose:        #8B3A52;
-      --rose-light:  #b5607a;
-      --text:        #3D2B35;
-      --text-muted:  #7A5C6A;
-      --white:       #FFFFFF;
-      --danger:      #DC3545;
-      --success:     #198754;
-      --warning:     #CC8800;
-      --info:        #0d6efd;
-      --border:      #F0D5DC;
-      --shadow:      rgba(139,58,82,.12);
-      --sidebar-w:   265px;
-      --radius:      10px;
+      --pink:       #F8B4C2;
+      --pink-dark:  #e8899a;
+      --ivory:      #FFF8F0;
+      --ivory-dark: #F5EDE0;
+      --gold:       #D4AF37;
+      --gold-lt:    #F0D878;
+      --rose:       #8B3A52;
+      --rose-lt:    #b5607a;
+      --text:       #3D2B35;
+      --muted:      #7A5C6A;
+      --border:     #F0D5DC;
+      --shadow:     rgba(139,58,82,.1);
+      --danger:     #DC3545;
+      --success:    #198754;
+      --warning:    #CC8800;
+      --info:       #0d6efd;
+      --sw: 260px;
     }
-
-    /* ── Reset ── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Georgia', 'Times New Roman', serif;
-      background: var(--ivory);
-      color: var(--text);
-      min-height: 100vh;
-      font-size: 15px;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-
-    /* ── Scrollbar ── */
+    body { font-family: Georgia, serif; background: var(--ivory); color: var(--text); min-height: 100vh; }
     ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--ivory); }
     ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 3px; }
 
-    /* ══════════════ LAYOUT ══════════════ */
+    /* ── Layout ── */
     .app { display: flex; min-height: 100vh; }
 
     /* ── Sidebar ── */
     .sidebar {
-      width: var(--sidebar-w);
-      background: linear-gradient(175deg, var(--rose) 0%, #5C2236 100%);
-      color: #fff;
-      position: fixed; top: 0; left: 0;
-      height: 100vh;
-      overflow-y: auto;
-      z-index: 1000;
-      transition: transform .3s ease;
+      width: var(--sw); background: linear-gradient(175deg, var(--rose) 0%, #5C2236 100%);
+      color: #fff; position: fixed; top: 0; left: 0; height: 100vh;
+      overflow-y: auto; z-index: 1000; transition: transform .3s ease;
       display: flex; flex-direction: column;
     }
-    .sidebar-brand {
-      padding: 26px 20px 20px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,.12);
-    }
-    .brand-ring {
-      font-size: 34px;
-      display: block;
-      margin-bottom: 8px;
-      animation: heartbeat 2.4s ease-in-out infinite;
-    }
-    @keyframes heartbeat {
-      0%,100% { transform: scale(1); }
-      15%      { transform: scale(1.12); }
-      30%      { transform: scale(1); }
-      45%      { transform: scale(1.07); }
-    }
-    .brand-name {
-      font-size: 15px;
-      letter-spacing: .4px;
-      color: var(--pink);
-      font-weight: normal;
-    }
-    .brand-couple {
-      font-size: 12px;
-      color: rgba(255,255,255,.55);
-      margin-top: 5px;
-    }
-
-    .sidebar-nav { flex: 1; padding: 14px 0; }
+    .sb-brand { padding: 24px 20px 18px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .sb-ring { font-size: 34px; display: block; margin-bottom: 8px; animation: hb 2.4s ease-in-out infinite; }
+    @keyframes hb { 0%,100%{transform:scale(1)} 15%{transform:scale(1.12)} 30%{transform:scale(1)} 45%{transform:scale(1.07)} }
+    .sb-name   { font-size: 15px; color: var(--pink); letter-spacing: .3px; }
+    .sb-couple { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+    .sb-nav { flex: 1; padding: 12px 0; }
     .nav-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 20px;
-      cursor: pointer;
-      font-size: 14px;
-      color: rgba(255,255,255,.72);
-      border-left: 3px solid transparent;
-      transition: all .2s;
-      user-select: none;
+      display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+      cursor: pointer; font-size: 14px; color: rgba(255,255,255,.72);
+      border-left: 3px solid transparent; transition: all .2s; user-select: none;
     }
     .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
-    .nav-item.active {
-      background: rgba(248,180,194,.18);
-      border-left-color: var(--pink);
-      color: var(--pink);
-    }
+    .nav-item.active { background: rgba(248,180,194,.18); border-left-color: var(--pink); color: var(--pink); }
     .nav-icon { font-size: 18px; min-width: 22px; text-align: center; }
-
-    .sidebar-footer {
-      padding: 14px 20px;
-      border-top: 1px solid rgba(255,255,255,.1);
-    }
-    .conn-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,.65); }
-    .conn-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #4ade80;
-      animation: blink 2s infinite;
-    }
+    .sb-footer { padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.1); }
+    .conn { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,.6); }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: blink 2s infinite; }
     .conn-dot.off { background: #f87171; animation: none; }
-    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.35; } }
-
-    /* ── Sidebar overlay (mobile) ── */
-    .sidebar-overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,.45); z-index: 999;
-    }
-    .sidebar-overlay.show { display: block; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 999; }
+    .sb-overlay.show { display: block; }
 
     /* ── Main ── */
-    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
-
-    /* ── Topbar ── */
+    .main { margin-left: var(--sw); flex: 1; display: flex; flex-direction: column; }
     .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      background: #fff; border-bottom: 1px solid var(--border); padding: 13px 22px;
       display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 2px 10px var(--shadow);
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px var(--shadow);
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
-    .menu-btn {
-      display: none; background: none; border: none;
-      font-size: 22px; cursor: pointer; color: var(--rose);
-    }
+    .topbar-l { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--rose); }
     .page-title { font-size: 20px; color: var(--rose); }
-    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .topbar-r { display: flex; gap: 8px; }
+    .offline-bar { background: var(--danger); color: #fff; text-align: center; padding: 8px; font-size: 13px; display: none; }
+    .offline-bar.show { display: block; }
 
-    /* ── Offline Banner ── */
-    .offline-banner {
-      background: var(--danger); color: #fff;
-      text-align: center; padding: 9px; font-size: 13px;
-      display: none;
-    }
-    .offline-banner.show { display: block; }
-
-    /* ── Page Content ── */
-    .content { padding: 24px; flex: 1; }
+    /* ── Content ── */
+    .content { padding: 22px; flex: 1; }
     .section { display: none; }
     .section.active { display: block; }
 
-    /* ══════════════ BUTTONS ══════════════ */
+    /* ── Buttons ── */
     .btn {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 9px 18px; border-radius: var(--radius);
-      border: none; cursor: pointer; font-size: 14px;
-      font-family: inherit; transition: all .18s;
-      font-weight: 500; white-space: nowrap;
+      padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer;
+      font-size: 13px; font-family: inherit; font-weight: 500; transition: all .18s; white-space: nowrap;
     }
-    .btn-primary   { background: var(--rose); color: #fff; }
-    .btn-primary:hover { background: var(--rose-light); }
-    .btn-secondary { background: var(--pink); color: var(--rose); }
-    .btn-secondary:hover { background: var(--pink-dark); }
-    .btn-outline   { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-primary  { background: var(--rose); color: #fff; }
+    .btn-primary:hover { background: var(--rose-lt); }
+    .btn-outline  { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { border-color: var(--pink-dark); background: var(--ivory); }
-    .btn-danger    { background: var(--danger); color: #fff; }
+    .btn-danger   { background: var(--danger); color: #fff; }
     .btn-danger:hover { filter: brightness(.88); }
-    .btn-ghost     { background: none; border: none; cursor: pointer; padding: 5px 9px; border-radius: 6px; font-size: 15px; transition: background .15s; }
+    .btn-ghost    { background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 6px; font-size: 14px; transition: background .15s; }
     .btn-ghost:hover { background: var(--ivory-dark); }
-    .btn-sm { padding: 6px 13px; font-size: 13px; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-    /* ══════════════ CARDS ══════════════ */
-    .card {
-      background: #fff; border-radius: 14px;
-      padding: 20px; border: 1px solid var(--border);
-      box-shadow: 0 2px 14px var(--shadow);
-    }
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px;
-    }
+    /* ── Cards ── */
+    .card { background: #fff; border-radius: 12px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 2px 12px var(--shadow); }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .card-title { font-size: 15px; color: var(--rose); display: flex; align-items: center; gap: 8px; }
 
-    /* ══════════════ BADGES ══════════════ */
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 20px;
-      font-size: 11px; font-weight: 600; letter-spacing: .3px;
-    }
-    .badge-cat      { background: rgba(212,175,55,.15); color: #7a5c00; }
-    .badge-High     { background: rgba(220,53,69,.1);   color: #9a1a2a; }
-    .badge-Medium   { background: rgba(204,136,0,.12);  color: #7a4f00; }
-    .badge-Low      { background: rgba(25,135,84,.1);   color: #0d5c3a; }
-    .badge-Not-Started  { background: rgba(100,116,139,.1); color: #475569; }
-    .badge-In-Progress  { background: rgba(13,110,253,.1);  color: #1046a0; }
-    .badge-Done         { background: rgba(25,135,84,.1);   color: #0d5c3a; }
-    .badge-Pending      { background: rgba(100,116,139,.1); color: #475569; }
-    .badge-Partially-Paid { background: rgba(204,136,0,.12); color: #7a4f00; }
-    .badge-Paid         { background: rgba(25,135,84,.1);   color: #0d5c3a; }
-    .badge-Need-to-Buy  { background: rgba(220,53,69,.1);   color: #9a1a2a; }
-    .badge-Ordered      { background: rgba(204,136,0,.12);  color: #7a4f00; }
-    .badge-Received     { background: rgba(25,135,84,.1);   color: #0d5c3a; }
+    /* ── Badges ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .b-cat  { background: rgba(212,175,55,.15); color: #7a5c00; }
+    .b-High { background: rgba(220,53,69,.1); color: #9a1a2a; }
+    .b-Medium { background: rgba(204,136,0,.12); color: #7a4f00; }
+    .b-Low  { background: rgba(25,135,84,.1); color: #0d5c3a; }
+    .b-NS   { background: rgba(100,116,139,.1); color: #475569; }
+    .b-IP   { background: rgba(13,110,253,.1); color: #1046a0; }
+    .b-Done { background: rgba(25,135,84,.1); color: #0d5c3a; }
+    .b-Pending   { background: rgba(100,116,139,.1); color: #475569; }
+    .b-Partial   { background: rgba(204,136,0,.12); color: #7a4f00; }
+    .b-Paid      { background: rgba(25,135,84,.1); color: #0d5c3a; }
+    .b-NeedBuy   { background: rgba(220,53,69,.1); color: #9a1a2a; }
+    .b-Ordered   { background: rgba(204,136,0,.12); color: #7a4f00; }
+    .b-Received  { background: rgba(25,135,84,.1); color: #0d5c3a; }
 
-    /* ══════════════ FORMS ══════════════ */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    /* ── Forms ── */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .fg-full { grid-column: 1 / -1; }
     .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group.full { grid-column: 1 / -1; }
-    label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .3px; }
     input, select, textarea {
-      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 14px; font-family: inherit; color: var(--text);
-      background: #fff; transition: border-color .2s, box-shadow .2s; outline: none;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px;
+      font-size: 14px; font-family: inherit; color: var(--text); background: #fff;
+      transition: border-color .2s, box-shadow .2s; outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--pink-dark);
-      box-shadow: 0 0 0 3px rgba(248,180,194,.3);
+    input:focus, select:focus, textarea:focus { border-color: var(--pink-dark); box-shadow: 0 0 0 3px rgba(248,180,194,.3); }
+    textarea { resize: vertical; min-height: 76px; }
+    .section-divider {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
+      font-weight: 600; padding: 10px 0 4px; border-bottom: 1px solid var(--border); margin-bottom: 2px;
+      grid-column: 1 / -1;
     }
-    textarea { resize: vertical; min-height: 82px; }
 
-    /* ══════════════ PROGRESS ══════════════ */
-    .progress-wrap { margin-bottom: 10px; }
-    .progress-meta {
-      display: flex; justify-content: space-between;
-      font-size: 12px; color: var(--text-muted); margin-bottom: 5px;
-    }
-    .progress-bar {
-      height: 7px; background: var(--ivory-dark); border-radius: 4px; overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--pink) 0%, var(--rose) 100%);
-      border-radius: 4px; transition: width .55s cubic-bezier(.4,0,.2,1);
-    }
-    .progress-fill.gold { background: linear-gradient(90deg, var(--gold-light) 0%, var(--gold) 100%); }
-    .progress-fill.green { background: linear-gradient(90deg, #6ee7b7 0%, var(--success) 100%); }
-    .progress-fill.danger { background: linear-gradient(90deg, #fca5a5 0%, var(--danger) 100%); }
+    /* ── Progress ── */
+    .prog-wrap { margin-bottom: 8px; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .prog-bar  { height: 7px; background: var(--ivory-dark); border-radius: 4px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 4px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+    .pf-rose  { background: linear-gradient(90deg, var(--pink) 0%, var(--rose) 100%); }
+    .pf-gold  { background: linear-gradient(90deg, var(--gold-lt) 0%, var(--gold) 100%); }
+    .pf-green { background: linear-gradient(90deg, #6ee7b7 0%, var(--success) 100%); }
+    .pf-red   { background: linear-gradient(90deg, #fca5a5 0%, var(--danger) 100%); }
 
-    /* ══════════════ DASHBOARD ══════════════ */
-    .countdown-card {
+    /* ── Dashboard ── */
+    .cd-card {
       background: linear-gradient(135deg, var(--rose) 0%, #4e1929 100%);
-      border-radius: 16px; padding: 28px; text-align: center;
-      color: #fff; margin-bottom: 22px;
-      position: relative; overflow: hidden;
+      border-radius: 14px; padding: 26px; text-align: center; color: #fff;
+      margin-bottom: 20px; position: relative; overflow: hidden;
     }
-    .countdown-card::after {
-      content: '💍';
-      position: absolute; font-size: 130px; opacity: .05;
-      right: -15px; top: -18px; pointer-events: none;
-    }
-    .cd-eyebrow {
-      font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
-      color: var(--pink); margin-bottom: 14px;
-    }
-    .cd-units { display: flex; justify-content: center; gap: 24px; margin-bottom: 14px; }
-    .cd-unit { text-align: center; }
-    .cd-num {
-      font-size: 50px; font-weight: bold; line-height: 1;
-      color: #fff; display: block;
-    }
-    .cd-label { font-size: 10px; color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: 1.5px; }
-    .cd-date { font-size: 13px; color: rgba(255,255,255,.65); }
+    .cd-card::after { content:'💍'; position:absolute; font-size:130px; opacity:.05; right:-15px; top:-18px; pointer-events:none; }
+    .cd-eye  { font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--pink); margin-bottom:12px; }
+    .cd-nums { display:flex; justify-content:center; gap:22px; margin-bottom:12px; }
+    .cd-u    { text-align:center; }
+    .cd-n    { font-size:48px; font-weight:bold; line-height:1; color:#fff; display:block; }
+    .cd-l    { font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:1.5px; }
+    .cd-date { font-size:13px; color:rgba(255,255,255,.65); }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
     .stat-card {
-      background: #fff; border-radius: 14px; padding: 18px;
-      text-align: center; border: 1px solid var(--border);
-      box-shadow: 0 2px 10px var(--shadow);
-      position: relative; overflow: hidden;
+      background:#fff; border-radius:12px; padding:16px; text-align:center;
+      border:1px solid var(--border); box-shadow:0 2px 10px var(--shadow); position:relative; overflow:hidden;
     }
-    .stat-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0;
-      height: 3px; border-radius: 14px 14px 0 0;
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; }
+    .sc-pink::before  { background:var(--pink); }
+    .sc-gold::before  { background:var(--gold); }
+    .sc-green::before { background:var(--success); }
+    .sc-blue::before  { background:var(--info); }
+    .sc-rose::before  { background:var(--rose); }
+    .s-ico { font-size:24px; margin-bottom:5px; }
+    .s-val { font-size:28px; font-weight:bold; color:var(--rose); line-height:1; }
+    .s-lbl { font-size:11px; color:var(--muted); margin-top:3px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; }
+
+    /* ── Budget Summary (inside Planner) ── */
+    .budget-bar {
+      background:#fff; border-radius:12px; padding:16px 20px;
+      border:1px solid var(--border); box-shadow:0 2px 12px var(--shadow);
+      margin-bottom:18px;
     }
-    .stat-card.s-pink::before   { background: var(--pink); }
-    .stat-card.s-gold::before   { background: var(--gold); }
-    .stat-card.s-green::before  { background: var(--success); }
-    .stat-card.s-blue::before   { background: var(--info); }
-    .stat-icon  { font-size: 26px; margin-bottom: 6px; }
-    .stat-value { font-size: 30px; font-weight: bold; color: var(--rose); line-height: 1; }
-    .stat-lbl   { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .budget-bar-top { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .b-figure { text-align:center; }
+    .b-amt  { font-size:20px; font-weight:bold; color:var(--rose); }
+    .b-lbl  { font-size:11px; color:var(--muted); margin-top:1px; }
+    .b-amt.over  { color:var(--danger); }
+    .b-amt.safe  { color:var(--success); }
 
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
-
-    /* ══════════════ TASKS ══════════════ */
-    .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    .section-hdr h2 { font-size: 22px; color: var(--rose); }
-
+    /* ── Filter bar ── */
     .filter-bar {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-      padding: 14px 16px; background: #fff;
-      border-radius: var(--radius); border: 1px solid var(--border);
-      margin-bottom: 18px;
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+      padding:12px 14px; background:#fff; border-radius:10px;
+      border:1px solid var(--border); margin-bottom:16px;
     }
-    .filter-bar input[type="text"] { flex: 1; min-width: 160px; }
-    .filter-bar select { min-width: 130px; }
+    .filter-bar input[type="text"] { flex:1; min-width:150px; }
+    .filter-bar select { min-width:130px; }
 
-    .task-list { display: flex; flex-direction: column; gap: 10px; }
-    .task-card {
-      background: #fff; border-radius: var(--radius); padding: 15px 16px;
-      border: 1px solid var(--border); box-shadow: 0 1px 6px var(--shadow);
-      transition: box-shadow .2s, transform .2s;
+    /* ── Planner item card ── */
+    .item-card {
+      background:#fff; border-radius:10px; border:1px solid var(--border);
+      box-shadow:0 1px 6px var(--shadow); margin-bottom:10px;
+      border-left:3px solid var(--border); transition:box-shadow .2s, transform .2s;
     }
-    .task-card:hover { box-shadow: 0 4px 16px var(--shadow); transform: translateY(-1px); }
-    .task-card.is-done { opacity: .6; }
+    .item-card:hover { box-shadow:0 4px 16px var(--shadow); transform:translateY(-1px); }
+    .item-card.done-card { opacity:.6; border-left-color: var(--success); }
+    .item-card.paid-card { border-left-color: var(--gold); }
+    .item-card.over-card { border-left-color: var(--danger); }
 
-    .task-hdr { display: flex; align-items: flex-start; gap: 11px; }
-    .task-chk {
-      width: 19px; height: 19px; cursor: pointer; margin-top: 3px;
-      accent-color: var(--rose); flex-shrink: 0;
-    }
-    .task-body { flex: 1; }
-    .task-name { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
-    .task-name.crossed { text-decoration: line-through; color: var(--text-muted); }
-    .task-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--text-muted); }
-    .task-actions { display: flex; gap: 2px; margin-left: auto; flex-shrink: 0; }
+    .ic-main { display:flex; align-items:flex-start; gap:10px; padding:14px 14px 10px; }
+    .ic-chk  { width:18px; height:18px; accent-color:var(--rose); flex-shrink:0; margin-top:3px; cursor:pointer; }
+    .ic-body { flex:1; min-width:0; }
+    .ic-name { font-size:15px; font-weight:500; margin-bottom:6px; }
+    .ic-name.crossed { text-decoration:line-through; color:var(--muted); }
+    .ic-badges { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
 
-    .task-notes {
-      margin-top: 12px; padding-top: 11px;
-      border-top: 1px solid var(--border);
+    .ic-details {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:4px 16px; font-size:12px; color:var(--muted);
     }
-    .note-thread { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-    .note-item {
-      background: var(--ivory); border-radius: 7px;
-      padding: 8px 10px; font-size: 13px;
-    }
-    .note-ts { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
-    .note-add-row { display: flex; gap: 7px; }
-    .note-add-row input { flex: 1; font-size: 13px; }
+    .ic-detail { display:flex; align-items:center; gap:4px; }
 
-    /* ══════════════ BUDGET ══════════════ */
-    .budget-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .b-stat {
-      background: #fff; border-radius: 12px; padding: 16px;
-      text-align: center; border: 1px solid var(--border);
-      box-shadow: 0 2px 8px var(--shadow);
+    .ic-money {
+      display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+      padding:8px 14px 10px 42px; border-top:1px solid var(--border);
+      font-size:13px;
     }
-    .b-stat .amount { font-size: 22px; font-weight: bold; color: var(--rose); }
-    .b-stat .lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-    .b-stat.over .amount { color: var(--danger); }
-    .b-stat.safe .amount { color: var(--success); }
+    .money-block { display:flex; flex-direction:column; }
+    .money-val { font-size:16px; font-weight:bold; color:var(--rose); }
+    .money-val.over { color:var(--danger); }
+    .money-lbl { font-size:10px; color:var(--muted); }
+    .money-sep { width:1px; height:32px; background:var(--border); }
 
-    .expense-card {
-      background: #fff; border-radius: var(--radius); padding: 14px 16px;
-      border: 1px solid var(--border); border-left: 3px solid var(--border);
-      box-shadow: 0 1px 6px var(--shadow); margin-bottom: 8px;
-      display: flex; align-items: center; gap: 12px;
-    }
-    .expense-card.over-b { border-left-color: var(--danger); }
-    .expense-card.paid   { border-left-color: var(--success); }
-    .exp-info { flex: 1; }
-    .exp-name { font-size: 14px; font-weight: 500; }
-    .exp-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .exp-amounts { text-align: right; }
-    .exp-actual { font-size: 17px; font-weight: bold; color: var(--rose); }
-    .exp-est    { font-size: 11px; color: var(--text-muted); }
+    .ic-actions { display:flex; gap:2px; margin-left:auto; flex-shrink:0; }
 
-    /* ══════════════ PREP LIST ══════════════ */
-    .prep-card {
-      background: #fff; border-radius: var(--radius); padding: 13px 16px;
-      border: 1px solid var(--border); box-shadow: 0 1px 6px var(--shadow);
-      margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
-    }
-    .prep-card input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--rose); flex-shrink: 0; }
-    .prep-info { flex: 1; }
-    .prep-name { font-size: 14px; font-weight: 500; }
-    .prep-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .ic-notes { padding:0 14px 12px 42px; border-top:1px solid var(--border); margin-top:0; }
+    .note-list { display:flex; flex-direction:column; gap:5px; margin-bottom:8px; }
+    .note-item { background:var(--ivory); border-radius:6px; padding:7px 10px; font-size:13px; }
+    .note-ts   { font-size:10px; color:var(--muted); margin-top:2px; }
+    .note-add  { display:flex; gap:6px; }
+    .note-add input { flex:1; font-size:13px; }
 
-    /* ══════════════ ACTIVITY ══════════════ */
-    .activity-list { display: flex; flex-direction: column; }
-    .act-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-    .act-item:last-child { border-bottom: none; }
-    .act-dot {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--ivory); border: 2px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; flex-shrink: 0;
-    }
-    .act-body { flex: 1; }
-    .act-text { font-size: 14px; line-height: 1.45; }
-    .act-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    /* ══════════════ CATEGORY GROUP ══════════════ */
-    .cat-group { margin-bottom: 20px; }
-    .cat-group-hdr {
-      font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--text-muted); padding: 6px 0;
-      border-bottom: 1px solid var(--border); margin-bottom: 8px;
+    /* ── Category group ── */
+    .cat-group { margin-bottom:18px; }
+    .cat-hdr {
+      font-size:11px; text-transform:uppercase; letter-spacing:1.5px;
+      color:var(--muted); font-weight:600;
+      padding:5px 0; border-bottom:1px solid var(--border); margin-bottom:8px;
     }
 
-    /* ══════════════ MODAL ══════════════ */
-    .overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,.48); z-index: 2000;
-      align-items: center; justify-content: center; padding: 20px;
-    }
-    .overlay.show { display: flex; }
+    /* ── Activity ── */
+    .act-list { display:flex; flex-direction:column; }
+    .act-item { display:flex; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); }
+    .act-item:last-child { border-bottom:none; }
+    .act-dot  { width:34px; height:34px; border-radius:50%; background:var(--ivory); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+    .act-body { flex:1; }
+    .act-text { font-size:13px; }
+    .act-time { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* ── Modal ── */
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.48); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+    .overlay.show { display:flex; }
     .modal {
-      background: #fff; border-radius: 16px; padding: 26px;
-      max-width: 620px; width: 100%; max-height: 92vh;
-      overflow-y: auto;
-      box-shadow: 0 24px 70px rgba(0,0,0,.28);
-      animation: modalIn .28s ease;
+      background:#fff; border-radius:14px; padding:24px; max-width:680px; width:100%;
+      max-height:92vh; overflow-y:auto; box-shadow:0 24px 70px rgba(0,0,0,.28); animation:mIn .26s ease;
     }
-    @keyframes modalIn { from { transform: translateY(18px); opacity:0; } to { transform:none; opacity:1; } }
-    .modal-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 20px;
-    }
-    .modal-title { font-size: 18px; color: var(--rose); }
-    .modal-close {
-      background: none; border: none; font-size: 21px; cursor: pointer;
-      color: var(--text-muted); padding: 3px 7px; border-radius: 6px; transition: background .15s;
-    }
-    .modal-close:hover { background: var(--ivory-dark); }
-    .modal-footer {
-      display: flex; gap: 10px; justify-content: flex-end;
-      margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
-    }
-    .modal-sm { max-width: 420px; }
+    @keyframes mIn { from{transform:translateY(16px);opacity:0} to{transform:none;opacity:1} }
+    .modal-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .modal-title { font-size:18px; color:var(--rose); }
+    .modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:var(--muted); padding:3px 7px; border-radius:6px; transition:background .15s; }
+    .modal-close:hover { background:var(--ivory-dark); }
+    .modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
+    .modal-sm { max-width:400px; }
+    .modal-confirm { max-width:360px; text-align:center; }
+    .confirm-ico { font-size:48px; margin-bottom:10px; }
 
-    /* ── Setup Modal ── */
-    .setup-modal { max-width: 500px; text-align: center; }
-    .setup-emoji { font-size: 62px; margin-bottom: 14px; }
-    .setup-title { font-size: 26px; color: var(--rose); margin-bottom: 6px; }
-    .setup-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 22px; }
+    /* ── Setup modal ── */
+    .setup-modal { max-width:480px; text-align:center; }
+    .su-emoji { font-size:58px; margin-bottom:12px; }
+    .su-title { font-size:24px; color:var(--rose); margin-bottom:6px; }
+    .su-sub   { font-size:13px; color:var(--muted); margin-bottom:20px; }
 
-    /* ── Confirm ── */
-    .confirm-modal { max-width: 380px; text-align: center; }
-    .confirm-ico { font-size: 50px; margin-bottom: 12px; }
-    .confirm-msg { font-size: 15px; margin-bottom: 6px; }
-    .confirm-sub-msg { font-size: 13px; color: var(--text-muted); }
-
-    /* ══════════════ TOAST ══════════════ */
-    .toast-wrap {
-      position: fixed; bottom: 22px; right: 22px;
-      z-index: 3000; display: flex; flex-direction: column; gap: 8px;
-    }
+    /* ── Toast ── */
+    .toast-wrap { position:fixed; bottom:20px; right:20px; z-index:3000; display:flex; flex-direction:column; gap:7px; }
     .toast {
-      background: var(--rose); color: #fff; padding: 11px 17px;
-      border-radius: var(--radius); font-size: 13px;
-      box-shadow: 0 6px 22px rgba(0,0,0,.22);
-      display: flex; align-items: center; gap: 8px;
-      animation: toastSlide .28s ease; max-width: 310px;
+      background:var(--rose); color:#fff; padding:10px 16px; border-radius:9px;
+      font-size:13px; box-shadow:0 6px 22px rgba(0,0,0,.22);
+      display:flex; align-items:center; gap:8px; animation:tIn .26s ease; max-width:300px;
     }
-    .toast.ok  { background: var(--success); }
-    .toast.err { background: var(--danger); }
-    .toast.warn { background: var(--warning); }
-    @keyframes toastSlide { from { transform:translateX(110%); opacity:0; } to { transform:none; opacity:1; } }
+    .toast.ok   { background:var(--success); }
+    .toast.err  { background:var(--danger); }
+    .toast.warn { background:var(--warning); }
+    @keyframes tIn { from{transform:translateX(110%);opacity:0} to{transform:none;opacity:1} }
 
-    /* ══════════════ SPINNER ══════════════ */
-    .loader {
-      position: fixed; inset: 0; background: rgba(255,248,240,.9);
-      z-index: 9999; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px;
-    }
-    .spin {
-      width: 40px; height: 40px; border: 3px solid var(--pink);
-      border-top-color: var(--rose); border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform:rotate(360deg); } }
+    /* ── Loader ── */
+    .loader { position:fixed; inset:0; background:rgba(255,248,240,.92); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+    .spin { width:38px; height:38px; border:3px solid var(--pink); border-top-color:var(--rose); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
 
-    /* ══════════════ EMPTY STATE ══════════════ */
-    .empty-state {
-      text-align: center; padding: 42px 20px; color: var(--text-muted);
-    }
-    .empty-ico { font-size: 44px; margin-bottom: 10px; }
-    .empty-state p { font-size: 14px; }
+    /* ── Empty ── */
+    .empty { text-align:center; padding:40px 20px; color:var(--muted); }
+    .empty-ico { font-size:42px; margin-bottom:10px; }
 
-    /* ══════════════ UTILITIES ══════════════ */
-    .mb-1 { margin-bottom: 6px;  }
-    .mb-2 { margin-bottom: 12px; }
-    .mb-3 { margin-bottom: 18px; }
-    .mb-4 { margin-bottom: 24px; }
-    .mt-4 { margin-top: 24px; }
-    .text-muted { color: var(--text-muted); font-size: 13px; }
-    .text-danger { color: var(--danger); }
-    .text-success { color: var(--success); }
-    .text-small { font-size: 12px; }
-    .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    /* ── Settings ── */
+    .set-hdr { font-size:15px; color:var(--rose); padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px; }
 
-    /* ══════════════ SETTINGS ══════════════ */
-    .settings-section h3 {
-      font-size: 16px; color: var(--rose);
-      padding-bottom: 10px; border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
+    /* ── Misc ── */
+    .mb-2 { margin-bottom:10px; }
+    .mb-3 { margin-bottom:16px; }
+    .mb-4 { margin-bottom:22px; }
+    .mt-4 { margin-top:22px; }
+    .text-muted { color:var(--muted); font-size:13px; }
+    .text-sm    { font-size:12px; }
+    .text-danger { color:var(--danger); }
+    .hr  { border:none; border-top:1px solid var(--border); margin:16px 0; }
 
-    /* ══════════════ RESPONSIVE ══════════════ */
-    @media (max-width: 900px) {
-      .two-col { grid-template-columns: 1fr; }
+    @media(max-width:900px) { .two-col { grid-template-columns:1fr; } }
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .main { margin-left:0; }
+      .menu-btn { display:block; }
+      .content { padding:14px; }
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .filter-bar { flex-direction:column; }
+      .filter-bar > * { width:100%; }
+      .cd-n { font-size:34px; }
+      .ic-money { padding-left:14px; }
     }
-    @media (max-width: 768px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .main { margin-left: 0; }
-      .menu-btn { display: block; }
-      .topbar-actions .btn .btn-label { display: none; }
-      .content { padding: 16px; }
-      .stats-grid { grid-template-columns: repeat(2,1fr); }
-      .budget-stats { grid-template-columns: repeat(2,1fr); }
-      .filter-bar { flex-direction: column; }
-      .filter-bar > * { width: 100%; }
-      .cd-num { font-size: 36px; }
-      .cd-units { gap: 14px; }
-    }
-    @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: repeat(2,1fr); }
-      .modal { padding: 18px; }
+    @media(max-width:480px) {
+      .cd-nums { gap:12px; }
+      .budget-bar-top { justify-content:center; }
     }
   </style>
 </head>
@@ -532,229 +344,175 @@
   <p style="color:var(--rose);font-size:14px;">Connecting to your planner…</p>
 </div>
 
-<!-- Offline Banner -->
-<div class="offline-banner" id="offlineBanner">
-  🔴 You're offline — changes will sync when reconnected.
-</div>
+<!-- Offline -->
+<div class="offline-bar" id="offlineBar">🔴 You're offline — changes will sync when reconnected.</div>
 
-<!-- Mobile overlay -->
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<!-- Sidebar overlay -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSB()"></div>
 
-<!-- ════════════════════════════════════ APP ════════════════════════════════════ -->
 <div class="app">
 
   <!-- ── SIDEBAR ── -->
   <nav class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <span class="brand-ring">💍</span>
-      <div class="brand-name">Our Big Day Planner</div>
-      <div class="brand-couple" id="sidebarNames">Loading…</div>
+    <div class="sb-brand">
+      <span class="sb-ring">💍</span>
+      <div class="sb-name">Our Big Day Planner</div>
+      <div class="sb-couple" id="sbNames">Loading…</div>
     </div>
-
-    <div class="sidebar-nav">
-      <div class="nav-item active" data-nav="dashboard" onclick="go('dashboard')">
-        <span class="nav-icon">🏠</span> Dashboard
-      </div>
-      <div class="nav-item" data-nav="tasks" onclick="go('tasks')">
-        <span class="nav-icon">✅</span> Tasks &amp; Checklist
-      </div>
-      <div class="nav-item" data-nav="budget" onclick="go('budget')">
-        <span class="nav-icon">💰</span> Budget Tracker
-      </div>
-      <div class="nav-item" data-nav="preparation" onclick="go('preparation')">
-        <span class="nav-icon">🛍️</span> Preparation List
-      </div>
-      <div class="nav-item" data-nav="updates" onclick="go('updates')">
-        <span class="nav-icon">📋</span> Updates Feed
-      </div>
-      <div class="nav-item" data-nav="settings" onclick="go('settings')">
-        <span class="nav-icon">⚙️</span> Settings
-      </div>
+    <div class="sb-nav">
+      <div class="nav-item active" data-nav="dashboard"   onclick="go('dashboard')">  <span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-item"        data-nav="planner"     onclick="go('planner')">    <span class="nav-icon">📋</span> Planner</div>
+      <div class="nav-item"        data-nav="updates"     onclick="go('updates')">    <span class="nav-icon">🕐</span> Updates Feed</div>
+      <div class="nav-item"        data-nav="settings"    onclick="go('settings')">   <span class="nav-icon">⚙️</span> Settings</div>
     </div>
-
-    <div class="sidebar-footer">
-      <div class="conn-status">
+    <div class="sb-footer">
+      <div class="conn">
         <div class="conn-dot" id="connDot"></div>
-        <span id="connText">🟢 Live</span>
+        <span id="connTxt">🟢 Live</span>
       </div>
     </div>
   </nav>
 
   <!-- ── MAIN ── -->
   <div class="main">
-    <!-- Topbar -->
     <div class="topbar">
-      <div class="topbar-left">
-        <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="topbar-l">
+        <button class="menu-btn" onclick="openSB()">☰</button>
         <h1 class="page-title" id="pageTitle">🏠 Dashboard</h1>
       </div>
-      <div class="topbar-actions">
-        <button class="btn btn-outline btn-sm" onclick="exportJSON()">📥 <span class="btn-label">Export JSON</span></button>
-        <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📊 <span class="btn-label">Budget CSV</span></button>
+      <div class="topbar-r">
+        <button class="btn btn-outline btn-sm" onclick="exportJSON()">📥 Export</button>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">📊 CSV</button>
       </div>
     </div>
 
-    <!-- Content -->
     <div class="content">
 
       <!-- ═══ DASHBOARD ═══ -->
       <div class="section active" id="sec-dashboard">
         <!-- Countdown -->
-        <div class="countdown-card">
-          <div class="cd-eyebrow">✨ Countdown to Your Big Day ✨</div>
-          <div class="cd-units">
-            <div class="cd-unit"><span class="cd-num" id="cd-d">--</span><span class="cd-label">Days</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><span class="cd-label">Hours</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><span class="cd-label">Mins</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><span class="cd-label">Secs</span></div>
+        <div class="cd-card">
+          <div class="cd-eye">✨ Countdown to Your Big Day ✨</div>
+          <div class="cd-nums">
+            <div class="cd-u"><span class="cd-n" id="cd-d">--</span><span class="cd-l">Days</span></div>
+            <div class="cd-u"><span class="cd-n" id="cd-h">--</span><span class="cd-l">Hours</span></div>
+            <div class="cd-u"><span class="cd-n" id="cd-m">--</span><span class="cd-l">Mins</span></div>
+            <div class="cd-u"><span class="cd-n" id="cd-s">--</span><span class="cd-l">Secs</span></div>
           </div>
-          <div class="cd-date" id="cdDate">Wedding date not set yet</div>
+          <div class="cd-date" id="cdDate">Wedding date not set</div>
         </div>
 
         <!-- Stats -->
         <div class="stats-grid">
-          <div class="stat-card s-pink">  <div class="stat-icon">📋</div><div class="stat-value" id="st-total">0</div><div class="stat-lbl">Total Tasks</div></div>
-          <div class="stat-card s-green"> <div class="stat-icon">✅</div><div class="stat-value" id="st-done">0</div><div class="stat-lbl">Completed</div></div>
-          <div class="stat-card s-gold">  <div class="stat-icon">⏳</div><div class="stat-value" id="st-pend">0</div><div class="stat-lbl">Pending</div></div>
-          <div class="stat-card s-blue">  <div class="stat-icon">💸</div><div class="stat-value" id="st-budg">0%</div><div class="stat-lbl">Budget Used</div></div>
+          <div class="stat-card sc-pink">  <div class="s-ico">📋</div><div class="s-val" id="st-total">0</div><div class="s-lbl">Total Items</div></div>
+          <div class="stat-card sc-green"> <div class="s-ico">✅</div><div class="s-val" id="st-done">0</div> <div class="s-lbl">Done</div></div>
+          <div class="stat-card sc-gold">  <div class="s-ico">⏳</div><div class="s-val" id="st-pend">0</div> <div class="s-lbl">Pending</div></div>
+          <div class="stat-card sc-rose">  <div class="s-ico">💰</div><div class="s-val" id="st-paid">0</div> <div class="s-lbl">Payments Done</div></div>
+          <div class="stat-card sc-blue">  <div class="s-ico">💸</div><div class="s-val" id="st-budg">0%</div><div class="s-lbl">Budget Used</div></div>
         </div>
 
         <div class="two-col">
-          <!-- Category Progress -->
           <div class="card">
-            <div class="card-header"><div class="card-title">📊 Category Progress</div></div>
-            <div id="dashCatProgress"><div class="text-muted">No tasks yet.</div></div>
+            <div class="card-hdr"><div class="card-title">📊 Category Progress</div></div>
+            <div id="dashCat"><div class="text-muted">No items yet.</div></div>
           </div>
-          <!-- Upcoming -->
           <div class="card">
-            <div class="card-header"><div class="card-title">📅 Due in Next 7 Days</div></div>
-            <div id="dashUpcoming"><div class="text-muted">No upcoming tasks.</div></div>
+            <div class="card-hdr"><div class="card-title">📅 Due in Next 7 Days</div></div>
+            <div id="dashUp"><div class="text-muted">No upcoming items.</div></div>
           </div>
         </div>
 
-        <!-- Recent Activity -->
         <div class="card">
-          <div class="card-header"><div class="card-title">🕐 Recent Activity</div></div>
-          <div class="activity-list" id="dashActivity"><div class="text-muted">No activity yet.</div></div>
+          <div class="card-hdr"><div class="card-title">🕐 Recent Activity</div></div>
+          <div class="act-list" id="dashAct"><div class="text-muted">No activity yet.</div></div>
         </div>
       </div>
 
-      <!-- ═══ TASKS ═══ -->
-      <div class="section" id="sec-tasks">
-        <div class="section-hdr">
-          <h2>✅ Tasks &amp; Checklist</h2>
-          <button class="btn btn-primary" onclick="openTaskModal()">+ Add Task</button>
+      <!-- ═══ PLANNER ═══ -->
+      <div class="section" id="sec-planner">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <h2 style="font-size:22px;color:var(--rose);">📋 Planner</h2>
+          <button class="btn btn-primary" onclick="openItemModal()">+ Add Item</button>
         </div>
 
-        <!-- Overall progress -->
+        <!-- Budget summary bar -->
+        <div class="budget-bar">
+          <div class="budget-bar-top">
+            <div class="b-figure"><div class="b-amt" id="bTotal">₹0</div><div class="b-lbl">Total Budget</div></div>
+            <div class="b-figure"><div class="b-amt" id="bEst">₹0</div><div class="b-lbl">Total Estimated</div></div>
+            <div class="b-figure"><div class="b-amt" id="bSpent">₹0</div><div class="b-lbl">Total Spent</div></div>
+            <div class="b-figure"><div class="b-amt safe" id="bRem">₹0</div><div class="b-lbl">Remaining</div></div>
+            <div class="b-figure"><div class="b-amt" id="bPct">0%</div><div class="b-lbl">Used</div></div>
+          </div>
+          <div class="prog-meta"><span>Budget used</span><span id="bBarPct">0%</span></div>
+          <div class="prog-bar"><div class="prog-fill pf-gold" id="bBar" style="width:0%"></div></div>
+        </div>
+
+        <!-- Overall task progress -->
         <div class="card mb-3">
-          <div class="progress-meta"><span>Overall Completion</span><span id="overallPct">0%</span></div>
-          <div class="progress-bar"><div class="progress-fill" id="overallBar" style="width:0%"></div></div>
+          <div class="prog-meta"><span>Overall Task Completion</span><span id="overallPct">0%</span></div>
+          <div class="prog-bar"><div class="prog-fill pf-rose" id="overallBar" style="width:0%"></div></div>
         </div>
 
         <!-- Filters -->
         <div class="filter-bar">
-          <input type="text" id="srchTask" placeholder="🔍 Search tasks…" oninput="renderTasks()">
-          <select id="fCat" onchange="renderTasks()">
+          <input type="text" id="srch" placeholder="🔍 Search items…" oninput="renderItems()">
+          <select id="fCat" onchange="renderItems()">
             <option value="">All Categories</option>
             <option>Venue</option><option>Catering</option><option>Decoration</option>
             <option>Photography</option><option>Attire</option><option>Invitations</option>
             <option>Music</option><option>Transport</option><option>Honeymoon</option><option>Others</option>
           </select>
-          <select id="fStatus" onchange="renderTasks()">
-            <option value="">All Statuses</option>
+          <select id="fStatus" onchange="renderItems()">
+            <option value="">All Task Statuses</option>
             <option>Not Started</option><option>In Progress</option><option>Done</option>
           </select>
-          <select id="fPrio" onchange="renderTasks()">
+          <select id="fPay" onchange="renderItems()">
+            <option value="">All Payment Statuses</option>
+            <option>Pending</option><option>Partially Paid</option><option>Paid</option>
+          </select>
+          <select id="fPrio" onchange="renderItems()">
             <option value="">All Priorities</option>
             <option>High</option><option>Medium</option><option>Low</option>
           </select>
         </div>
 
-        <div class="task-list" id="taskList">
-          <div class="empty-state"><div class="empty-ico">📋</div><p>No tasks yet. Add your first task!</p></div>
-        </div>
-      </div>
-
-      <!-- ═══ BUDGET ═══ -->
-      <div class="section" id="sec-budget">
-        <div class="section-hdr">
-          <h2>💰 Budget Tracker</h2>
-          <button class="btn btn-primary" onclick="openExpModal()">+ Add Expense</button>
-        </div>
-
-        <!-- Budget stats -->
-        <div class="budget-stats">
-          <div class="b-stat"><div class="amount" id="bTotal">₹0</div><div class="lbl">Total Budget</div></div>
-          <div class="b-stat"><div class="amount" id="bSpent">₹0</div><div class="lbl">Total Spent</div></div>
-          <div class="b-stat" id="bRemCard"><div class="amount" id="bRem">₹0</div><div class="lbl">Remaining</div></div>
-          <div class="b-stat"><div class="amount" id="bPct">0%</div><div class="lbl">Budget Used</div></div>
-        </div>
-
-        <!-- Budget bar + payer breakdown -->
-        <div class="card mb-4">
-          <div class="progress-meta"><span>Budget Used</span><span id="bBarPct">0%</span></div>
-          <div class="progress-bar mb-3"><div class="progress-fill gold" id="bBar" style="width:0%"></div></div>
-          <div class="text-small text-muted mb-1" style="font-weight:600;">Breakdown by Payer</div>
-          <div id="payerBreakdown"><div class="text-muted text-small">No expenses yet.</div></div>
-        </div>
-
-        <!-- Expense list -->
-        <div id="expList">
-          <div class="empty-state"><div class="empty-ico">💸</div><p>No expenses yet.</p></div>
-        </div>
-      </div>
-
-      <!-- ═══ PREPARATION ═══ -->
-      <div class="section" id="sec-preparation">
-        <div class="section-hdr">
-          <h2>🛍️ Preparation / Shopping List</h2>
-          <button class="btn btn-primary" onclick="openPrepModal()">+ Add Item</button>
-        </div>
-        <div id="prepList">
-          <div class="empty-state"><div class="empty-ico">🛒</div><p>Your preparation list is empty.</p></div>
+        <div id="itemList">
+          <div class="empty"><div class="empty-ico">📋</div><p>No items yet. Add your first planner item!</p></div>
         </div>
       </div>
 
       <!-- ═══ UPDATES ═══ -->
       <div class="section" id="sec-updates">
-        <div class="section-hdr"><h2>📋 Updates Feed</h2></div>
+        <div style="margin-bottom:18px;"><h2 style="font-size:22px;color:var(--rose);">🕐 Updates Feed</h2></div>
         <div class="card">
-          <div class="activity-list" id="feedList">
-            <div class="text-muted">No activity recorded yet.</div>
-          </div>
+          <div class="act-list" id="feedList"><div class="text-muted">No activity yet.</div></div>
         </div>
       </div>
 
       <!-- ═══ SETTINGS ═══ -->
       <div class="section" id="sec-settings">
-        <div class="section-hdr"><h2>⚙️ Settings</h2></div>
+        <div style="margin-bottom:18px;"><h2 style="font-size:22px;color:var(--rose);">⚙️ Settings</h2></div>
         <div class="two-col">
-          <!-- Wedding Info -->
           <div class="card">
-            <div class="settings-section">
-              <h3>💒 Wedding Information</h3>
-              <div class="form-grid" style="grid-template-columns:1fr;">
-                <div class="form-group"><label>Partner 1 Name</label><input type="text" id="sP1" placeholder="e.g. Priya"></div>
-                <div class="form-group"><label>Partner 2 Name</label><input type="text" id="sP2" placeholder="e.g. Rahul"></div>
-                <div class="form-group"><label>Wedding Date</label><input type="date" id="sDate"></div>
-                <div class="form-group"><label>Total Wedding Budget (₹)</label><input type="number" id="sBudget" placeholder="e.g. 2000000"></div>
-                <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
-              </div>
+            <h3 class="set-hdr">💒 Wedding Details</h3>
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              <div class="form-group"><label>Partner 1 Name</label><input type="text" id="sP1" placeholder="e.g. Priya"></div>
+              <div class="form-group"><label>Partner 2 Name</label><input type="text" id="sP2" placeholder="e.g. Rahul"></div>
+              <div class="form-group"><label>Wedding Date</label><input type="date" id="sDate"></div>
+              <div class="form-group"><label>Total Wedding Budget (₹)</label><input type="number" id="sBudget" placeholder="e.g. 2000000"></div>
+              <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
             </div>
           </div>
-          <!-- Data Management -->
           <div class="card">
-            <div class="settings-section">
-              <h3>⚠️ Data Management</h3>
-              <p class="text-muted mb-3">Export or reset your wedding planner data.</p>
-              <div style="display:flex;flex-direction:column;gap:10px;">
-                <button class="btn btn-outline" onclick="exportJSON()">📥 Export All Data (JSON)</button>
-                <button class="btn btn-outline" onclick="exportCSV()">📊 Export Budget (CSV)</button>
-                <hr class="divider">
-                <button class="btn btn-danger" onclick="confirmReset()">🗑️ Reset All Data</button>
-                <p class="text-muted text-small">Permanently deletes all tasks, expenses, and logs from Firestore.</p>
-              </div>
+            <h3 class="set-hdr">⚠️ Data Management</h3>
+            <p class="text-muted mb-3">Export or reset your planner data.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-outline" onclick="exportJSON()">📥 Export All Data (JSON)</button>
+              <button class="btn btn-outline" onclick="exportCSV()">📊 Export Budget (CSV)</button>
+              <hr class="hr">
+              <button class="btn btn-danger" onclick="confirmReset()">🗑️ Reset All Data</button>
+              <p class="text-muted text-sm">Permanently deletes everything from Firestore.</p>
             </div>
           </div>
         </div>
@@ -764,41 +522,40 @@
   </div><!-- /main -->
 </div><!-- /app -->
 
-<!-- Toast container -->
 <div class="toast-wrap" id="toastWrap"></div>
 
-<!-- ═════════════════════════════ MODALS ═════════════════════════════ -->
+<!-- ══════════════════ MODALS ══════════════════ -->
 
-<!-- Setup Modal -->
+<!-- Setup -->
 <div class="overlay show" id="setupOverlay">
   <div class="modal setup-modal">
-    <div class="setup-emoji">💍</div>
-    <h2 class="setup-title">Welcome to Our Big Day Planner!</h2>
-    <p class="setup-sub">Let's set up your wedding details to get started.</p>
+    <div class="su-emoji">💍</div>
+    <h2 class="su-title">Welcome to Our Big Day Planner!</h2>
+    <p class="su-sub">Set up your wedding details to get started.</p>
     <div class="form-grid" style="grid-template-columns:1fr;text-align:left;">
       <div class="form-group"><label>Partner 1 Name *</label><input type="text" id="su-p1" placeholder="e.g. Priya"></div>
       <div class="form-group"><label>Partner 2 Name *</label><input type="text" id="su-p2" placeholder="e.g. Rahul"></div>
       <div class="form-group"><label>Wedding Date *</label><input type="date" id="su-date"></div>
       <div class="form-group"><label>Total Wedding Budget (₹)</label><input type="number" id="su-budget" placeholder="e.g. 2000000"></div>
     </div>
-    <div style="margin-top:22px;">
-      <button class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;" onclick="doSetup()">🎉 Start Planning!</button>
-    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;margin-top:20px;" onclick="doSetup()">🎉 Start Planning!</button>
   </div>
 </div>
 
-<!-- Task Modal -->
-<div class="overlay" id="taskOverlay">
+<!-- Planner Item Modal -->
+<div class="overlay" id="itemOverlay">
   <div class="modal">
     <div class="modal-hdr">
-      <h3 class="modal-title" id="taskModalTitle">Add New Task</h3>
-      <button class="modal-close" onclick="closeModal('taskOverlay')">✕</button>
+      <h3 class="modal-title" id="itemModalTitle">Add Planner Item</h3>
+      <button class="modal-close" onclick="closeModal('itemOverlay')">✕</button>
     </div>
     <div class="form-grid">
-      <div class="form-group full"><label>Task Name *</label><input type="text" id="t-name" placeholder="e.g. Book the venue"></div>
+      <!-- Basic -->
+      <div class="section-divider">📌 Basic Info</div>
+      <div class="form-group fg-full"><label>Name *</label><input type="text" id="i-name" placeholder="e.g. Book wedding venue"></div>
       <div class="form-group">
         <label>Category</label>
-        <select id="t-cat">
+        <select id="i-cat">
           <option>Venue</option><option>Catering</option><option>Decoration</option>
           <option>Photography</option><option>Attire</option><option>Invitations</option>
           <option>Music</option><option>Transport</option><option>Honeymoon</option><option>Others</option>
@@ -806,107 +563,47 @@
       </div>
       <div class="form-group">
         <label>Priority</label>
-        <select id="t-prio"><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="i-prio"><option>High</option><option>Medium</option><option>Low</option></select>
       </div>
-      <div class="form-group">
-        <label>Status</label>
-        <select id="t-status"><option>Not Started</option><option>In Progress</option><option>Done</option></select>
-      </div>
-      <div class="form-group">
-        <label>Due Date</label>
-        <input type="date" id="t-due">
-      </div>
-      <div class="form-group">
-        <label>Assigned To</label>
-        <input type="text" id="t-assign" placeholder="Person's name">
-      </div>
-      <div class="form-group full">
-        <label>Notes / Initial Update</label>
-        <textarea id="t-notes" placeholder="Any notes or details…"></textarea>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('taskOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveTask()">💾 Save Task</button>
-    </div>
-    <input type="hidden" id="t-id">
-  </div>
-</div>
 
-<!-- Expense Modal -->
-<div class="overlay" id="expOverlay">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h3 class="modal-title" id="expModalTitle">Add Expense</h3>
-      <button class="modal-close" onclick="closeModal('expOverlay')">✕</button>
-    </div>
-    <div class="form-grid">
-      <div class="form-group full"><label>Item Name *</label><input type="text" id="e-name" placeholder="e.g. Catering deposit"></div>
+      <!-- Task -->
+      <div class="section-divider">✅ Task Tracking</div>
       <div class="form-group">
-        <label>Category</label>
-        <select id="e-cat">
-          <option>Venue</option><option>Catering</option><option>Decoration</option>
-          <option>Photography</option><option>Attire</option><option>Invitations</option>
-          <option>Music</option><option>Transport</option><option>Honeymoon</option><option>Others</option>
-        </select>
+        <label>Task Status</label>
+        <select id="i-status"><option>Not Started</option><option>In Progress</option><option>Done</option></select>
       </div>
+      <div class="form-group"><label>Due Date</label><input type="date" id="i-due"></div>
+      <div class="form-group"><label>Assigned To</label><input type="text" id="i-assign" placeholder="Person's name"></div>
+      <div class="form-group"><label>Quantity / Details</label><input type="text" id="i-qty" placeholder="e.g. 200 cards, 1 venue"></div>
+
+      <!-- Budget -->
+      <div class="section-divider">💰 Budget & Payment</div>
+      <div class="form-group"><label>Estimated Amount (₹)</label><input type="number" id="i-est" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Actual Amount Paid (₹)</label><input type="number" id="i-act" placeholder="0" min="0"></div>
       <div class="form-group">
         <label>Who Paid</label>
-        <select id="e-payer">
-          <option>Bride's Family</option><option>Groom's Family</option>
-          <option>Couple</option><option>Other</option>
+        <select id="i-payer">
+          <option>Bride's Family</option><option>Groom's Family</option><option>Couple</option><option>Other</option>
         </select>
       </div>
-      <div class="form-group"><label>Estimated Amount (₹)</label><input type="number" id="e-est" placeholder="0" min="0"></div>
-      <div class="form-group"><label>Actual Amount (₹)</label><input type="number" id="e-act" placeholder="0" min="0"></div>
       <div class="form-group">
         <label>Payment Status</label>
-        <select id="e-ps"><option>Pending</option><option>Partially Paid</option><option>Paid</option></select>
+        <select id="i-ps"><option>Pending</option><option>Partially Paid</option><option>Paid</option></select>
       </div>
       <div class="form-group">
         <label>Payment Method</label>
-        <select id="e-pm"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select>
+        <select id="i-pm"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select>
       </div>
-      <div class="form-group full"><label>Notes</label><textarea id="e-notes" placeholder="Any notes…"></textarea></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('expOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveExpense()">💾 Save Expense</button>
-    </div>
-    <input type="hidden" id="e-id">
-  </div>
-</div>
 
-<!-- Prep Modal -->
-<div class="overlay" id="prepOverlay">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h3 class="modal-title" id="prepModalTitle">Add Preparation Item</h3>
-      <button class="modal-close" onclick="closeModal('prepOverlay')">✕</button>
-    </div>
-    <div class="form-grid">
-      <div class="form-group full"><label>Item Name *</label><input type="text" id="p-name" placeholder="e.g. Wedding invitations"></div>
-      <div class="form-group">
-        <label>Category</label>
-        <select id="p-cat">
-          <option>Venue</option><option>Catering</option><option>Decoration</option>
-          <option>Photography</option><option>Attire</option><option>Invitations</option>
-          <option>Music</option><option>Transport</option><option>Honeymoon</option><option>Others</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Quantity</label><input type="text" id="p-qty" placeholder="e.g. 200 pieces"></div>
-      <div class="form-group"><label>Estimated Cost (₹)</label><input type="number" id="p-cost" placeholder="0" min="0"></div>
-      <div class="form-group">
-        <label>Status</label>
-        <select id="p-status"><option>Need to Buy</option><option>Ordered</option><option>Received</option></select>
-      </div>
-      <div class="form-group full"><label>Notes</label><textarea id="p-notes" placeholder="Notes…"></textarea></div>
+      <!-- Notes -->
+      <div class="section-divider">💬 Notes</div>
+      <div class="form-group fg-full"><label>Initial Note (optional)</label><textarea id="i-notes" placeholder="Any notes or details…"></textarea></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('prepOverlay')">Cancel</button>
-      <button class="btn btn-primary" onclick="savePrepItem()">💾 Save Item</button>
+      <button class="btn btn-outline" onclick="closeModal('itemOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">💾 Save</button>
     </div>
-    <input type="hidden" id="p-id">
+    <input type="hidden" id="i-id">
   </div>
 </div>
 
@@ -919,23 +616,23 @@
     </div>
     <div class="form-group">
       <label>Note / Update</label>
-      <textarea id="noteText" placeholder="Type your note or update here…"></textarea>
+      <textarea id="noteText" placeholder="Type your update here…"></textarea>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('noteOverlay')">Cancel</button>
       <button class="btn btn-primary" onclick="saveNote()">💬 Add Note</button>
     </div>
-    <input type="hidden" id="noteTaskId">
+    <input type="hidden" id="noteItemId">
   </div>
 </div>
 
-<!-- Confirm Modal -->
+<!-- Confirm -->
 <div class="overlay" id="confirmOverlay">
-  <div class="modal confirm-modal">
+  <div class="modal modal-confirm">
     <div class="confirm-ico" id="confIco">⚠️</div>
-    <h3 class="modal-title mb-1" id="confTitle">Are you sure?</h3>
-    <p class="confirm-msg" id="confMsg"></p>
-    <p class="confirm-sub-msg" id="confSub"></p>
+    <h3 class="modal-title mb-2" id="confTitle">Are you sure?</h3>
+    <p style="font-size:14px;margin-bottom:6px;" id="confMsg"></p>
+    <p class="text-muted text-sm" id="confSub"></p>
     <div class="modal-footer" style="justify-content:center;">
       <button class="btn btn-outline" onclick="closeModal('confirmOverlay')">Cancel</button>
       <button class="btn btn-danger" id="confBtn">Confirm</button>
@@ -943,111 +640,70 @@
   </div>
 </div>
 
-<!-- ═════════════════════════════ JAVASCRIPT ═════════════════════════════ -->
+<!-- ══════════════════ SCRIPT ══════════════════ -->
 <script>
 'use strict';
 
-/* ═══════════════════ UTILS (must be first — used at top-level scope) ═══════════════════ */
+/* ── Utils (must be declared first) ── */
 const el     = id => document.getElementById(id);
 const gv     = id => el(id)?.value ?? '';
 const setVal = (id, v) => { if (el(id)) el(id).value = v; };
 const pad    = n => String(n).padStart(2, '0');
-const esc    = str => {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-};
-const curr  = n => '₹' + (isNaN(n) ? 0 : Number(n)).toLocaleString('en-IN');
-const today = () => new Date().toISOString().split('T')[0];
+const esc    = s => !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+const curr   = n => '₹' + (isNaN(n) ? 0 : Number(n)).toLocaleString('en-IN');
+const toDay  = () => new Date().toISOString().split('T')[0];
+const groupBy = (arr, k) => arr.reduce((a, x) => { const key = x[k]||'Others'; (a[key]||(a[key]=[])).push(x); return a; }, {});
 
 function fmtDate(s) {
   if (!s) return '';
-  try { return new Date(s).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
+  try { return new Date(s).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}); }
   catch { return s; }
 }
 function fmtDT(ts) {
   if (!ts) return '';
   try {
-    const d = ts instanceof Date ? ts
-            : typeof ts === 'string' ? new Date(ts)
-            : ts?.toDate?.() ? ts.toDate()
-            : new Date(ts);
+    const d = ts instanceof Date ? ts : typeof ts==='string' ? new Date(ts) : ts?.toDate?.() ? ts.toDate() : new Date(ts);
     if (isNaN(d)) return '';
-    return d.toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    return d.toLocaleString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   } catch { return ''; }
 }
-function groupBy(arr, key) {
-  return arr.reduce((acc, item) => {
-    const k = item[key] || 'Others';
-    (acc[k] || (acc[k] = [])).push(item);
-    return acc;
-  }, {});
-}
 
-/* ═══════════════════ FIREBASE CONFIG ═══════════════════ */
-// const firebaseConfig = {
-//   apiKey:            "PASTE_YOUR_API_KEY",
-//   authDomain:        "PASTE_YOUR_AUTH_DOMAIN",
-//   projectId:         "PASTE_YOUR_PROJECT_ID",
-//   storageBucket:     "PASTE_YOUR_STORAGE_BUCKET",
-//   messagingSenderId: "PASTE_YOUR_SENDER_ID",
-//   appId:             "PASTE_YOUR_APP_ID"
-// };
+/* ── Firebase ── */
 const firebaseConfig = {
-    apiKey: "AIzaSyDb5NNhCdz5rntyFXM3aKe_rxwyIHF-Cnk",
-    authDomain: "wedding-planner-666b4.firebaseapp.com",
-    projectId: "wedding-planner-666b4",
-    storageBucket: "wedding-planner-666b4.firebasestorage.app",
-    messagingSenderId: "18260093729",
-    appId: "1:18260093729:web:a0207ab7610e4fb450ac60"
-  };
-
+  apiKey:            "AIzaSyDb5NNhCdz5rntyFXM3aKe_rxwyIHF-Cnk",
+  authDomain:        "wedding-planner-666b4.firebaseapp.com",
+  projectId:         "wedding-planner-666b4",
+  storageBucket:     "wedding-planner-666b4.firebasestorage.app",
+  messagingSenderId: "18260093729",
+  appId:             "1:18260093729:web:a0207ab7610e4fb450ac60"
+};
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+db.enablePersistence({synchronizeTabs:true}).catch(e => console.warn('Persistence:', e.code));
 
-/* Enable offline persistence */
-db.enablePersistence({ synchronizeTabs: true }).catch(err => {
-  if (err.code === 'failed-precondition') console.warn('Persistence: multiple tabs open');
-  else if (err.code === 'unimplemented')  console.warn('Persistence not supported');
-});
-
-/* ═══════════════════ STATE ═══════════════════ */
+/* ── State ── */
 const S = {
-  tasks:    [],
-  expenses: [],
-  prep:     [],
+  items:    [],
   log:      [],
-  settings: { partner1:'', partner2:'', weddingDate:'', totalBudget:0 },
-  ready:    false
+  settings: { partner1:'', partner2:'', weddingDate:'', totalBudget:0 }
 };
-
 let cdTimer = null;
 
-/* ═══════════════════ INIT ═══════════════════ */
+/* ── Init ── */
 window.addEventListener('online',  () => setConn(true));
 window.addEventListener('offline', () => setConn(false));
-
 document.addEventListener('DOMContentLoaded', initApp);
 
 async function initApp() {
   showLoader(true);
   try {
     await loadSettings();
-    listenTasks();
-    listenExpenses();
-    listenPrep();
+    listenItems();
     listenLog();
     startCountdown();
     showLoader(false);
-    S.ready = true;
-
-    if (!S.settings.partner1 || !S.settings.weddingDate) {
-      openOverlay('setupOverlay');
-    } else {
-      closeModal('setupOverlay');
-      refreshSidebarNames();
-    }
+    if (!S.settings.partner1 || !S.settings.weddingDate) openOverlay('setupOverlay');
+    else { closeModal('setupOverlay'); refreshNames(); }
   } catch(e) {
     showLoader(false);
     toast('Error connecting to Firebase. Check your config.', 'err');
@@ -1055,750 +711,361 @@ async function initApp() {
   }
 }
 
-/* ═══════════════════ SETTINGS ═══════════════════ */
+/* ── Settings ── */
 async function loadSettings() {
   const doc = await db.collection('settings').doc('main').get();
-  if (doc.exists) {
-    S.settings = { ...S.settings, ...doc.data() };
-    syncSettingsForm();
-    refreshSidebarNames();
-  }
+  if (doc.exists) { S.settings = {...S.settings, ...doc.data()}; syncForm(); refreshNames(); }
 }
-
-function syncSettingsForm() {
-  setVal('sP1',    S.settings.partner1    || '');
-  setVal('sP2',    S.settings.partner2    || '');
-  setVal('sDate',  S.settings.weddingDate || '');
-  setVal('sBudget',S.settings.totalBudget || '');
+function syncForm() {
+  setVal('sP1', S.settings.partner1||''); setVal('sP2', S.settings.partner2||'');
+  setVal('sDate', S.settings.weddingDate||''); setVal('sBudget', S.settings.totalBudget||'');
 }
-
 async function saveSettings() {
-  const s = {
-    partner1:    gv('sP1').trim(),
-    partner2:    gv('sP2').trim(),
-    weddingDate: gv('sDate'),
-    totalBudget: parseFloat(gv('sBudget')) || 0
-  };
+  const s = { partner1:gv('sP1').trim(), partner2:gv('sP2').trim(), weddingDate:gv('sDate'), totalBudget:parseFloat(gv('sBudget'))||0 };
   try {
     await db.collection('settings').doc('main').set(s);
-    S.settings = s;
-    refreshSidebarNames();
-    calcBudget();
-    toast('Settings saved! 💾', 'ok');
-    await addLog('Settings', '⚙️', 'Wedding settings updated');
+    S.settings = s; refreshNames(); calcBudget();
+    toast('Settings saved! 💾','ok'); await log('⚙️','Settings updated');
   } catch(e) { toast('Error saving settings','err'); }
 }
-
 async function doSetup() {
-  const p1 = gv('su-p1').trim(), p2 = gv('su-p2').trim(), d = gv('su-date');
+  const p1=gv('su-p1').trim(), p2=gv('su-p2').trim(), d=gv('su-date');
   if (!p1||!p2||!d) { toast('Please fill all required fields','err'); return; }
-  const s = { partner1:p1, partner2:p2, weddingDate:d, totalBudget: parseFloat(gv('su-budget'))||0 };
+  const s = { partner1:p1, partner2:p2, weddingDate:d, totalBudget:parseFloat(gv('su-budget'))||0 };
   try {
     await db.collection('settings').doc('main').set(s);
-    S.settings = s;
-    closeModal('setupOverlay');
-    refreshSidebarNames();
-    syncSettingsForm();
-    calcBudget();
-    toast(`Welcome, ${p1} & ${p2}! 🎉`, 'ok');
-    await addLog('Setup','💍',`Planner initialized for ${p1} & ${p2}`);
-  } catch(e) { toast('Error saving setup','err'); }
+    S.settings = s; closeModal('setupOverlay'); refreshNames(); syncForm(); calcBudget();
+    toast(`Welcome, ${p1} & ${p2}! 🎉`,'ok'); await log('💍',`Planner started for ${p1} & ${p2}`);
+  } catch(e) { toast('Error saving','err'); }
+}
+function refreshNames() {
+  const {partner1,partner2} = S.settings;
+  el('sbNames').textContent = (partner1&&partner2) ? `${partner1} & ${partner2}` : 'Your Wedding';
 }
 
-function refreshSidebarNames() {
-  const { partner1, partner2 } = S.settings;
-  el('sidebarNames').textContent = (partner1 && partner2) ? `${partner1} & ${partner2}` : 'Your Wedding';
-}
-
-/* ═══════════════════ COUNTDOWN ═══════════════════ */
+/* ── Countdown ── */
 function startCountdown() {
   if (cdTimer) clearInterval(cdTimer);
-  tick();
-  cdTimer = setInterval(tick, 1000);
+  tick(); cdTimer = setInterval(tick, 1000);
 }
-
 function tick() {
-  const { weddingDate, partner1, partner2 } = S.settings;
-  if (!weddingDate) {
-    ['cd-d','cd-h','cd-m','cd-s'].forEach(id => el(id).textContent = '--');
-    el('cdDate').textContent = 'Wedding date not set';
-    return;
-  }
-  const target = new Date(weddingDate + 'T00:00:00');
-  const now    = new Date();
-  const diff   = target - now;
-
-  if (diff <= 0) {
-    ['cd-d','cd-h','cd-m','cd-s'].forEach(id => el(id).textContent = '00');
-    el('cdDate').textContent = '🎊 Your Big Day is here!';
-    return;
-  }
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000)  / 60000);
-  const s = Math.floor((diff % 60000)    / 1000);
-  el('cd-d').textContent = pad(d);
-  el('cd-h').textContent = pad(h);
-  el('cd-m').textContent = pad(m);
-  el('cd-s').textContent = pad(s);
-
-  const dStr = target.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
-  el('cdDate').textContent = (partner1 && partner2)
-    ? `${partner1} ♥ ${partner2} — ${dStr}`
-    : dStr;
+  const {weddingDate,partner1,partner2} = S.settings;
+  if (!weddingDate) { ['cd-d','cd-h','cd-m','cd-s'].forEach(i=>el(i).textContent='--'); el('cdDate').textContent='Wedding date not set'; return; }
+  const diff = new Date(weddingDate+'T00:00:00') - new Date();
+  if (diff<=0) { ['cd-d','cd-h','cd-m','cd-s'].forEach(i=>el(i).textContent='00'); el('cdDate').textContent='🎊 Your Big Day is here!'; return; }
+  el('cd-d').textContent = pad(Math.floor(diff/86400000));
+  el('cd-h').textContent = pad(Math.floor((diff%86400000)/3600000));
+  el('cd-m').textContent = pad(Math.floor((diff%3600000)/60000));
+  el('cd-s').textContent = pad(Math.floor((diff%60000)/1000));
+  const ds = new Date(weddingDate).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  el('cdDate').textContent = (partner1&&partner2) ? `${partner1} ♥ ${partner2} — ${ds}` : ds;
 }
 
-/* ═══════════════════ TASKS ═══════════════════ */
-function listenTasks() {
-  db.collection('tasks').orderBy('createdAt','desc').onSnapshot(snap => {
-    S.tasks = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-    renderTasks();
-    renderDash();
-  }, err => console.error('Tasks listener:', err));
+/* ── Items (unified Firestore collection) ── */
+function listenItems() {
+  db.collection('planner').orderBy('createdAt','desc').onSnapshot(snap => {
+    S.items = snap.docs.map(d => ({id:d.id,...d.data()}));
+    renderItems(); calcBudget(); renderDash();
+  }, e => console.error('Items listener:', e));
 }
 
-function renderTasks() {
-  const srch = gv('srchTask').toLowerCase();
-  const fCat = gv('fCat'), fSt = gv('fStatus'), fPr = gv('fPrio');
-
-  const filtered = S.tasks.filter(t => {
-    if (srch && !t.name.toLowerCase().includes(srch)) return false;
-    if (fCat && t.category !== fCat)   return false;
-    if (fSt  && t.status   !== fSt)    return false;
-    if (fPr  && t.priority !== fPr)    return false;
+function renderItems() {
+  const srch = gv('srch').toLowerCase();
+  const fC=gv('fCat'), fS=gv('fStatus'), fPay=gv('fPay'), fP=gv('fPrio');
+  const filtered = S.items.filter(x => {
+    if (srch && !x.name.toLowerCase().includes(srch)) return false;
+    if (fC   && x.category    !== fC)   return false;
+    if (fS   && x.taskStatus  !== fS)   return false;
+    if (fPay && x.payStatus   !== fPay) return false;
+    if (fP   && x.priority    !== fP)   return false;
     return true;
   });
 
-  const container = el('taskList');
+  const container = el('itemList');
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-ico">📋</div>
-      <p>${S.tasks.length ? 'No tasks match your filters.' : 'No tasks yet. Add your first task!'}</p></div>`;
-    updateOverallBar();
-    return;
+    container.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><p>${S.items.length ? 'No items match your filters.' : 'No items yet. Add your first planner item!'}</p></div>`;
+    updateOverall(); return;
   }
-  container.innerHTML = filtered.map(taskCard).join('');
-  updateOverallBar();
+  const grouped = groupBy(filtered, 'category');
+  container.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <div class="cat-group">
+      <div class="cat-hdr">${esc(cat)}</div>
+      ${items.map(itemCard).join('')}
+    </div>`).join('');
+  updateOverall();
 }
 
-function taskCard(t) {
-  const done      = t.status === 'Done';
-  const catSlug   = (t.priority||'Medium').replace(' ','-');
-  const statSlug  = (t.status||'Not Started').replace(' ','-');
-  const dueHtml   = t.dueDate   ? `<span>📅 ${fmtDate(t.dueDate)}</span>` : '';
-  const assignHtml= t.assignedTo? `<span>👤 ${esc(t.assignedTo)}</span>` : '';
+function itemCard(x) {
+  const done   = x.taskStatus === 'Done';
+  const over   = (parseFloat(x.actualAmount)||0) > (parseFloat(x.estAmount)||0) && (parseFloat(x.estAmount)||0) > 0;
+  const paid   = x.payStatus === 'Paid';
+  const cls    = done ? 'done-card' : over ? 'over-card' : paid ? 'paid-card' : '';
+  const pSlug  = (x.priority||'Medium');
+  const sSlug  = x.taskStatus==='Not Started'?'NS':x.taskStatus==='In Progress'?'IP':'Done';
+  const pySlug = x.payStatus==='Partially Paid'?'Partial':x.payStatus||'Pending';
+  const act    = parseFloat(x.actualAmount)||0;
+  const est    = parseFloat(x.estAmount)||0;
 
-  const notesHtml = (t.notes && t.notes.length) ? `
-    <div class="task-notes">
-      <div class="note-thread">
-        ${t.notes.map(n=>`<div class="note-item">${esc(n.text)}<div class="note-ts">${fmtDT(n.timestamp)}</div></div>`).join('')}
-      </div>
+  const details = [
+    x.dueDate    ? `<span class="ic-detail">📅 ${fmtDate(x.dueDate)}</span>` : '',
+    x.assignedTo ? `<span class="ic-detail">👤 ${esc(x.assignedTo)}</span>` : '',
+    x.quantity   ? `<span class="ic-detail">📦 ${esc(x.quantity)}</span>`   : '',
+    x.payer      ? `<span class="ic-detail">👥 ${esc(x.payer)}</span>`      : '',
+    x.payMethod  ? `<span class="ic-detail">💳 ${esc(x.payMethod)}</span>`  : ''
+  ].filter(Boolean).join('');
+
+  const moneyHtml = (est>0||act>0) ? `
+    <div class="ic-money">
+      <div class="money-block"><div class="money-val">${curr(est)}</div><div class="money-lbl">Estimated</div></div>
+      <div class="money-sep"></div>
+      <div class="money-block"><div class="money-val ${over?'over':''}">${curr(act)}</div><div class="money-lbl">Actual${over?' ⚠️':''}</div></div>
+      <div style="flex:1"></div>
+      <span class="badge b-${pySlug}">${esc(x.payStatus||'Pending')}</span>
+    </div>` : '';
+
+  const notesHtml = (x.notes&&x.notes.length) ? `
+    <div class="ic-notes">
+      <div class="note-list">${x.notes.map(n=>`<div class="note-item">${esc(n.text)}<div class="note-ts">${fmtDT(n.timestamp)}</div></div>`).join('')}</div>
     </div>` : '';
 
   return `
-  <div class="task-card ${done?'is-done':''}" id="tc-${t.id}">
-    <div class="task-hdr">
-      <input type="checkbox" class="task-chk" ${done?'checked':''} onchange="toggleTask('${t.id}',this.checked)">
-      <div class="task-body">
-        <div class="task-name ${done?'crossed':''}">${esc(t.name)}</div>
-        <div class="task-meta">
-          <span class="badge badge-cat">${esc(t.category||'')}</span>
-          <span class="badge badge-${catSlug}">${esc(t.priority||'')}</span>
-          <span class="badge badge-${statSlug}">${esc(t.status||'')}</span>
-          ${dueHtml}${assignHtml}
+  <div class="item-card ${cls}" id="ic-${x.id}">
+    <div class="ic-main">
+      <input type="checkbox" class="ic-chk" ${done?'checked':''} onchange="toggleDone('${x.id}',this.checked)">
+      <div class="ic-body">
+        <div class="ic-name ${done?'crossed':''}">${esc(x.name)}</div>
+        <div class="ic-badges">
+          <span class="badge b-cat">${esc(x.category||'')}</span>
+          <span class="badge b-${pSlug}">${esc(x.priority||'')}</span>
+          <span class="badge b-${sSlug}">${esc(x.taskStatus||'')}</span>
         </div>
+        ${details ? `<div class="ic-details">${details}</div>` : ''}
       </div>
-      <div class="task-actions">
-        <button class="btn-ghost" onclick="openNoteModal('${t.id}')" title="Add note">💬</button>
-        <button class="btn-ghost" onclick="editTask('${t.id}')" title="Edit">✏️</button>
-        <button class="btn-ghost" onclick="delTask('${t.id}')" title="Delete" style="color:var(--danger)">🗑️</button>
+      <div class="ic-actions">
+        <button class="btn-ghost" onclick="openNoteModal('${x.id}')" title="Add note">💬</button>
+        <button class="btn-ghost" onclick="editItem('${x.id}')" title="Edit">✏️</button>
+        <button class="btn-ghost" onclick="delItem('${x.id}')" title="Delete" style="color:var(--danger)">🗑️</button>
       </div>
     </div>
+    ${moneyHtml}
     ${notesHtml}
   </div>`;
 }
 
-function updateOverallBar() {
-  const total = S.tasks.length, done = S.tasks.filter(t=>t.status==='Done').length;
-  const pct   = total ? Math.round(done/total*100) : 0;
-  el('overallBar').style.width = pct+'%';
-  el('overallPct').textContent  = pct+'%';
+function updateOverall() {
+  const total=S.items.length, done=S.items.filter(x=>x.taskStatus==='Done').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  el('overallBar').style.width = pct+'%'; el('overallPct').textContent = pct+'%';
 }
 
-async function toggleTask(id, checked) {
+async function toggleDone(id, checked) {
   const status = checked ? 'Done' : 'In Progress';
   try {
-    await db.collection('tasks').doc(id).update({ status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    const t = S.tasks.find(x=>x.id===id);
-    await addLog('Task','✅', `"${t?.name}" marked as ${status}`);
-    toast(checked ? 'Task completed! ✅' : 'Task reopened','ok');
-  } catch(e) { toast('Error updating task','err'); }
+    await db.collection('planner').doc(id).update({taskStatus:status, updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const x = S.items.find(i=>i.id===id);
+    await log('✅', `"${x?.name}" marked as ${status}`);
+    toast(checked ? 'Marked as done! ✅' : 'Reopened','ok');
+  } catch(e) { toast('Error updating','err'); }
 }
 
-function openTaskModal(t=null) {
-  el('taskModalTitle').textContent = t ? 'Edit Task' : 'Add New Task';
-  el('t-id').value   = t ? t.id   : '';
-  el('t-name').value = t ? t.name : '';
-  el('t-cat').value  = t ? (t.category||'Venue') : 'Venue';
-  el('t-prio').value = t ? (t.priority||'High')  : 'High';
-  el('t-status').value = t ? (t.status||'Not Started') : 'Not Started';
-  el('t-due').value  = t ? (t.dueDate||'')  : '';
-  el('t-assign').value = t ? (t.assignedTo||'') : '';
-  el('t-notes').value  = '';
-  openOverlay('taskOverlay');
+function openItemModal(x=null) {
+  el('itemModalTitle').textContent = x ? 'Edit Item' : 'Add Planner Item';
+  el('i-id').value    = x ? x.id : '';
+  el('i-name').value  = x ? x.name : '';
+  el('i-cat').value   = x ? (x.category||'Venue') : 'Venue';
+  el('i-prio').value  = x ? (x.priority||'High')  : 'High';
+  el('i-status').value = x ? (x.taskStatus||'Not Started') : 'Not Started';
+  el('i-due').value   = x ? (x.dueDate||'')    : '';
+  el('i-assign').value= x ? (x.assignedTo||'') : '';
+  el('i-qty').value   = x ? (x.quantity||'')   : '';
+  el('i-est').value   = x ? (x.estAmount||'')  : '';
+  el('i-act').value   = x ? (x.actualAmount||'') : '';
+  el('i-payer').value = x ? (x.payer||"Bride's Family") : "Bride's Family";
+  el('i-ps').value    = x ? (x.payStatus||'Pending')    : 'Pending';
+  el('i-pm').value    = x ? (x.payMethod||'Cash')       : 'Cash';
+  el('i-notes').value = '';
+  openOverlay('itemOverlay');
 }
 
-async function saveTask() {
-  const name = gv('t-name').trim();
-  if (!name) { toast('Task name is required','err'); return; }
-  const editId = gv('t-id');
-  const note   = gv('t-notes').trim();
-
+async function saveItem() {
+  const name = gv('i-name').trim();
+  if (!name) { toast('Name is required','err'); return; }
+  const editId = gv('i-id'), note = gv('i-notes').trim();
   const data = {
-    name, category: gv('t-cat'), priority: gv('t-prio'),
-    status: gv('t-status'), dueDate: gv('t-due'),
-    assignedTo: gv('t-assign').trim(),
+    name, category:gv('i-cat'), priority:gv('i-prio'),
+    taskStatus:gv('i-status'), dueDate:gv('i-due'), assignedTo:gv('i-assign').trim(),
+    quantity:gv('i-qty').trim(), estAmount:parseFloat(gv('i-est'))||0,
+    actualAmount:parseFloat(gv('i-act'))||0, payer:gv('i-payer'),
+    payStatus:gv('i-ps'), payMethod:gv('i-pm'),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
-
   try {
     if (editId) {
-      const updates = { ...data };
-      if (note) updates.notes = firebase.firestore.FieldValue.arrayUnion({ text:note, timestamp: new Date().toISOString() });
-      await db.collection('tasks').doc(editId).update(updates);
-      await addLog('Task','✅',`Task updated: "${name}"`);
-      toast('Task updated! ✏️','ok');
+      const upd = {...data};
+      if (note) upd.notes = firebase.firestore.FieldValue.arrayUnion({text:note, timestamp:new Date().toISOString()});
+      await db.collection('planner').doc(editId).update(upd);
+      await log('✏️', `Updated: "${name}"`); toast('Saved! ✏️','ok');
     } else {
       data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      data.notes = note ? [{ text:note, timestamp:new Date().toISOString() }] : [];
-      await db.collection('tasks').add(data);
-      await addLog('Task','✅',`New task added: "${name}"`);
-      toast('Task added! 📋','ok');
+      data.notes = note ? [{text:note, timestamp:new Date().toISOString()}] : [];
+      await db.collection('planner').add(data);
+      await log('➕', `Added: "${name}"`); toast('Item added! 📋','ok');
     }
-    closeModal('taskOverlay');
-  } catch(e) { console.error(e); toast('Error saving task','err'); }
+    closeModal('itemOverlay');
+  } catch(e) { console.error(e); toast('Error saving','err'); }
 }
 
-function editTask(id) {
-  const t = S.tasks.find(x=>x.id===id);
-  if (t) openTaskModal(t);
-}
+function editItem(id) { const x=S.items.find(i=>i.id===id); if(x) openItemModal(x); }
 
-function delTask(id) {
-  const t = S.tasks.find(x=>x.id===id);
-  confirm2('🗑️','Delete Task',`Delete "${t?.name}"?`,'This cannot be undone.', async () => {
-    try {
-      await db.collection('tasks').doc(id).delete();
-      await addLog('Task','🗑️',`Task deleted: "${t?.name}"`);
-      toast('Task deleted','ok');
-    } catch(e) { toast('Error deleting task','err'); }
+function delItem(id) {
+  const x = S.items.find(i=>i.id===id);
+  confirm2('🗑️','Delete Item',`Delete "${x?.name}"?`,'This cannot be undone.', async () => {
+    try { await db.collection('planner').doc(id).delete(); await log('🗑️',`Deleted: "${x?.name}"`); toast('Deleted','ok'); }
+    catch(e) { toast('Error deleting','err'); }
   });
 }
 
-function openNoteModal(taskId) {
-  el('noteTaskId').value = taskId;
-  el('noteText').value   = '';
-  openOverlay('noteOverlay');
-}
-
+function openNoteModal(id) { el('noteItemId').value=id; el('noteText').value=''; openOverlay('noteOverlay'); }
 async function saveNote() {
-  const taskId = gv('noteTaskId');
-  const text   = gv('noteText').trim();
+  const id=gv('noteItemId'), text=gv('noteText').trim();
   if (!text) { toast('Note cannot be empty','err'); return; }
   try {
-    await db.collection('tasks').doc(taskId).update({
-      notes: firebase.firestore.FieldValue.arrayUnion({ text, timestamp: new Date().toISOString() }),
+    await db.collection('planner').doc(id).update({
+      notes: firebase.firestore.FieldValue.arrayUnion({text, timestamp:new Date().toISOString()}),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    const t = S.tasks.find(x=>x.id===taskId);
-    await addLog('Note','💬',`Note on "${t?.name}": ${text}`);
-    toast('Note added! 💬','ok');
-    closeModal('noteOverlay');
+    const x=S.items.find(i=>i.id===id);
+    await log('💬',`Note on "${x?.name}": ${text}`);
+    toast('Note added! 💬','ok'); closeModal('noteOverlay');
   } catch(e) { toast('Error saving note','err'); }
 }
 
-/* ═══════════════════ BUDGET ═══════════════════ */
-function listenExpenses() {
-  db.collection('budget').orderBy('createdAt','desc').onSnapshot(snap => {
-    S.expenses = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-    renderExpenses();
-    calcBudget();
-    renderDash();
-  }, err => console.error('Budget listener:', err));
-}
-
+/* ── Budget calc ── */
 function calcBudget() {
-  const tb    = S.settings.totalBudget || 0;
-  const spent = S.expenses.reduce((a,e) => a+(parseFloat(e.actualAmount)||0), 0);
+  const tb    = S.settings.totalBudget||0;
+  const est   = S.items.reduce((a,x)=>a+(parseFloat(x.estAmount)||0),0);
+  const spent = S.items.reduce((a,x)=>a+(parseFloat(x.actualAmount)||0),0);
   const rem   = tb - spent;
-  const pct   = tb > 0 ? Math.min(Math.round(spent/tb*100), 100) : 0;
+  const pct   = tb>0 ? Math.min(Math.round(spent/tb*100),100) : 0;
 
-  el('bTotal').textContent  = curr(tb);
-  el('bSpent').textContent  = curr(spent);
-  el('bRem').textContent    = curr(rem);
-  el('bPct').textContent    = pct+'%';
-  el('bBarPct').textContent = pct+'%';
-  el('bBar').style.width    = pct+'%';
-  el('bBar').className      = 'progress-fill ' + (pct>=100?'danger':'gold');
-
-  const remCard = el('bRemCard');
-  remCard.className = 'b-stat ' + (rem < 0 ? 'over' : 'safe');
-
-  el('st-budg').textContent = pct+'%';
-
-  // Payer breakdown
-  const byPayer = {};
-  S.expenses.forEach(e => {
-    const p = e.payer||'Other';
-    byPayer[p] = (byPayer[p]||0) + (parseFloat(e.actualAmount)||0);
-  });
-
-  const pbEl = el('payerBreakdown');
-  if (!Object.keys(byPayer).length) {
-    pbEl.innerHTML = '<div class="text-muted text-small">No expenses yet.</div>';
-    return;
-  }
-  pbEl.innerHTML = Object.entries(byPayer).map(([p,a])=>`
-    <div class="progress-wrap">
-      <div class="progress-meta"><span>${esc(p)}</span><span>${curr(a)}</span></div>
-      <div class="progress-bar"><div class="progress-fill gold" style="width:${spent>0?Math.round(a/spent*100):0}%"></div></div>
-    </div>`).join('');
+  el('bTotal').textContent = curr(tb);
+  el('bEst').textContent   = curr(est);
+  el('bSpent').textContent = curr(spent);
+  el('bRem').textContent   = curr(rem);
+  el('bRem').className     = 'b-amt '+(rem<0?'over':'safe');
+  el('bPct').textContent   = pct+'%';
+  el('bBarPct').textContent= pct+'%';
+  el('bBar').style.width   = pct+'%';
+  el('bBar').className     = 'prog-fill '+(pct>=100?'pf-red':'pf-gold');
+  el('st-budg').textContent= pct+'%';
 }
 
-function renderExpenses() {
-  const container = el('expList');
-  if (!S.expenses.length) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-ico">💸</div><p>No expenses yet.</p></div>`;
-    return;
-  }
-  const grouped = groupBy(S.expenses, 'category');
-  container.innerHTML = Object.entries(grouped).map(([cat, items]) => `
-    <div class="cat-group">
-      <div class="cat-group-hdr">${esc(cat)}</div>
-      ${items.map(e => {
-        const act = parseFloat(e.actualAmount)||0;
-        const est = parseFloat(e.estimatedAmount)||0;
-        const over = act>est && est>0;
-        const paid = e.paymentStatus==='Paid';
-        const psSlug = (e.paymentStatus||'Pending').replace(' ','-');
-        return `
-        <div class="expense-card ${over?'over-b':''} ${paid?'paid':''}">
-          <div class="exp-info">
-            <div class="exp-name">${esc(e.name)}</div>
-            <div class="exp-meta">
-              <span class="badge badge-${psSlug}">${esc(e.paymentStatus||'')}</span>
-              <span>• ${esc(e.payer||'')} • ${esc(e.paymentMethod||'')}</span>
-              ${over?'<span class="text-danger">⚠️ Over budget</span>':''}
-            </div>
-          </div>
-          <div class="exp-amounts">
-            <div class="exp-actual">${curr(act)}</div>
-            <div class="exp-est">Est: ${curr(est)}</div>
-            <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:6px;">
-              <button class="btn-ghost" onclick="editExp('${e.id}')">✏️</button>
-              <button class="btn-ghost" onclick="delExp('${e.id}')" style="color:var(--danger)">🗑️</button>
-            </div>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>`).join('');
-}
-
-function openExpModal(e=null) {
-  el('expModalTitle').textContent = e ? 'Edit Expense' : 'Add Expense';
-  el('e-id').value    = e ? e.id   : '';
-  el('e-name').value  = e ? e.name : '';
-  el('e-cat').value   = e ? (e.category||'Venue') : 'Venue';
-  el('e-payer').value = e ? (e.payer||"Bride's Family") : "Bride's Family";
-  el('e-est').value   = e ? (e.estimatedAmount||'') : '';
-  el('e-act').value   = e ? (e.actualAmount||'')    : '';
-  el('e-ps').value    = e ? (e.paymentStatus||'Pending') : 'Pending';
-  el('e-pm').value    = e ? (e.paymentMethod||'Cash')     : 'Cash';
-  el('e-notes').value = e ? (e.notes||'')           : '';
-  openOverlay('expOverlay');
-}
-
-async function saveExpense() {
-  const name = gv('e-name').trim();
-  if (!name) { toast('Item name is required','err'); return; }
-  const editId = gv('e-id');
-  const data = {
-    name, category: gv('e-cat'), payer: gv('e-payer'),
-    estimatedAmount: parseFloat(gv('e-est'))||0,
-    actualAmount:    parseFloat(gv('e-act'))||0,
-    paymentStatus: gv('e-ps'), paymentMethod: gv('e-pm'),
-    notes: gv('e-notes').trim(),
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  };
-  try {
-    if (editId) {
-      await db.collection('budget').doc(editId).update(data);
-      await addLog('Budget','💰',`Expense updated: "${name}"`);
-      toast('Expense updated! 💰','ok');
-    } else {
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection('budget').add(data);
-      await addLog('Budget','💸',`New expense: "${name}" — ${curr(data.actualAmount)}`);
-      toast('Expense added! 💸','ok');
-    }
-    closeModal('expOverlay');
-  } catch(e) { console.error(e); toast('Error saving expense','err'); }
-}
-
-function editExp(id) {
-  const e = S.expenses.find(x=>x.id===id);
-  if (e) openExpModal(e);
-}
-
-function delExp(id) {
-  const e = S.expenses.find(x=>x.id===id);
-  confirm2('🗑️','Delete Expense',`Delete "${e?.name}"?`,'This cannot be undone.', async () => {
-    try {
-      await db.collection('budget').doc(id).delete();
-      await addLog('Budget','🗑️',`Expense deleted: "${e?.name}"`);
-      toast('Expense deleted','ok');
-    } catch(err) { toast('Error deleting expense','err'); }
-  });
-}
-
-/* ═══════════════════ PREPARATION ═══════════════════ */
-function listenPrep() {
-  db.collection('preparation').orderBy('createdAt','desc').onSnapshot(snap => {
-    S.prep = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-    renderPrep();
-  }, err => console.error('Prep listener:', err));
-}
-
-function renderPrep() {
-  const container = el('prepList');
-  if (!S.prep.length) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-ico">🛒</div><p>Your preparation list is empty.</p></div>`;
-    return;
-  }
-  const grouped = groupBy(S.prep, 'category');
-  const statusColors = { 'Need to Buy':'var(--danger)', 'Ordered':'var(--warning)', 'Received':'var(--success)' };
-
-  container.innerHTML = Object.entries(grouped).map(([cat, items]) => `
-    <div class="cat-group">
-      <div class="cat-group-hdr">${esc(cat)}</div>
-      ${items.map(it => {
-        const done = it.status==='Received';
-        const sSlug = (it.status||'Need to Buy').replace(/ /g,'-');
-        return `
-        <div class="prep-card">
-          <input type="checkbox" ${done?'checked':''} onchange="togglePrep('${it.id}',this.checked)">
-          <div class="prep-info">
-            <div class="prep-name" style="${done?'text-decoration:line-through;color:var(--text-muted)':''}">${esc(it.name)}</div>
-            <div class="prep-meta">
-              ${it.quantity?`📦 ${esc(it.quantity)} &nbsp;`:''}
-              ${it.estimatedCost?`💰 ${curr(parseFloat(it.estimatedCost))} &nbsp;`:''}
-              <span class="badge badge-${sSlug}">${esc(it.status||'')}</span>
-              ${it.notes?`&nbsp; ${esc(it.notes)}`:''}
-            </div>
-          </div>
-          <div style="display:flex;gap:4px;">
-            <button class="btn-ghost" onclick="editPrep('${it.id}')">✏️</button>
-            <button class="btn-ghost" onclick="delPrep('${it.id}')" style="color:var(--danger)">🗑️</button>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>`).join('');
-}
-
-function openPrepModal(it=null) {
-  el('prepModalTitle').textContent = it ? 'Edit Item' : 'Add Preparation Item';
-  el('p-id').value     = it ? it.id   : '';
-  el('p-name').value   = it ? it.name : '';
-  el('p-cat').value    = it ? (it.category||'Others') : 'Others';
-  el('p-qty').value    = it ? (it.quantity||'')       : '';
-  el('p-cost').value   = it ? (it.estimatedCost||'')  : '';
-  el('p-status').value = it ? (it.status||'Need to Buy') : 'Need to Buy';
-  el('p-notes').value  = it ? (it.notes||'')          : '';
-  openOverlay('prepOverlay');
-}
-
-async function savePrepItem() {
-  const name = gv('p-name').trim();
-  if (!name) { toast('Item name is required','err'); return; }
-  const editId = gv('p-id');
-  const data = {
-    name, category: gv('p-cat'), quantity: gv('p-qty').trim(),
-    estimatedCost: parseFloat(gv('p-cost'))||0,
-    status: gv('p-status'), notes: gv('p-notes').trim(),
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  };
-  try {
-    if (editId) {
-      await db.collection('preparation').doc(editId).update(data);
-      await addLog('Prep','🛍️',`Item updated: "${name}"`);
-      toast('Item updated!','ok');
-    } else {
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection('preparation').add(data);
-      await addLog('Prep','🛒',`New prep item: "${name}"`);
-      toast('Item added!','ok');
-    }
-    closeModal('prepOverlay');
-  } catch(e) { console.error(e); toast('Error saving item','err'); }
-}
-
-async function togglePrep(id, checked) {
-  const status = checked ? 'Received' : 'Need to Buy';
-  try {
-    await db.collection('preparation').doc(id).update({ status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    const it = S.prep.find(x=>x.id===id);
-    await addLog('Prep','✅',`"${it?.name}" — ${status}`);
-  } catch(e) { toast('Error updating item','err'); }
-}
-
-function editPrep(id) {
-  const it = S.prep.find(x=>x.id===id);
-  if (it) openPrepModal(it);
-}
-
-function delPrep(id) {
-  const it = S.prep.find(x=>x.id===id);
-  confirm2('🗑️','Delete Item',`Delete "${it?.name}"?`,'This cannot be undone.', async () => {
-    try {
-      await db.collection('preparation').doc(id).delete();
-      await addLog('Prep','🗑️',`Item deleted: "${it?.name}"`);
-      toast('Item deleted','ok');
-    } catch(e) { toast('Error deleting item','err'); }
-  });
-}
-
-/* ═══════════════════ ACTIVITY LOG ═══════════════════ */
+/* ── Activity log ── */
 function listenLog() {
   db.collection('activity_log').orderBy('timestamp','desc').limit(100).onSnapshot(snap => {
-    S.log = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    S.log = snap.docs.map(d=>({id:d.id,...d.data()}));
     renderLog();
-    renderDash();
-  }, err => console.error('Log listener:', err));
+  }, e => console.error('Log listener:', e));
 }
-
-async function addLog(type, icon, action) {
-  try {
-    await db.collection('activity_log').add({
-      type, icon, action,
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    });
-  } catch(e) { console.error('Log error:', e); }
+async function log(icon, action) {
+  try { await db.collection('activity_log').add({icon, action, timestamp:firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(e) { console.error('Log err:', e); }
 }
-
 function renderLog() {
-  const actHtml = items => items.length
-    ? items.map(logItem).join('')
-    : '<div class="text-muted">No activity recorded yet.</div>';
-
-  el('feedList').innerHTML = actHtml(S.log);
-
-  const dash = el('dashActivity');
-  if (dash) dash.innerHTML = actHtml(S.log.slice(0,10));
+  const html = items => items.length
+    ? items.map(x=>`<div class="act-item"><div class="act-dot">${x.icon||'📝'}</div><div class="act-body"><div class="act-text">${esc(x.action||'')}</div><div class="act-time">${fmtDT(x.timestamp?.toDate?.()||x.timestamp)}</div></div></div>`).join('')
+    : '<div class="text-muted">No activity yet.</div>';
+  el('feedList').innerHTML = html(S.log);
+  const d = el('dashAct'); if (d) d.innerHTML = html(S.log.slice(0,8));
 }
 
-function logItem(item) {
-  return `
-  <div class="act-item">
-    <div class="act-dot">${item.icon||'📝'}</div>
-    <div class="act-body">
-      <div class="act-text">${esc(item.action||'')}</div>
-      <div class="act-time">${fmtDT(item.timestamp?.toDate?.() || item.timestamp)}</div>
-    </div>
-  </div>`;
-}
-
-/* ═══════════════════ DASHBOARD ═══════════════════ */
+/* ── Dashboard ── */
 function renderDash() {
-  const total = S.tasks.length;
-  const done  = S.tasks.filter(t=>t.status==='Done').length;
-  el('st-total').textContent = total;
-  el('st-done').textContent  = done;
-  el('st-pend').textContent  = total - done;
+  const total=S.items.length, done=S.items.filter(x=>x.taskStatus==='Done').length;
+  const paid=S.items.filter(x=>x.payStatus==='Paid').length;
+  el('st-total').textContent=total; el('st-done').textContent=done;
+  el('st-pend').textContent=total-done; el('st-paid').textContent=paid;
 
   // Category progress
-  const CATS = ['Venue','Catering','Decoration','Photography','Attire','Invitations','Music','Transport','Honeymoon','Others'];
-  const cpEl = el('dashCatProgress');
-  const bycat = CATS.map(c => {
-    const ts = S.tasks.filter(t=>t.category===c);
-    if (!ts.length) return null;
-    const d = ts.filter(t=>t.status==='Done').length;
-    return { c, total:ts.length, done:d };
-  }).filter(Boolean);
-
-  cpEl.innerHTML = bycat.length
-    ? bycat.map(({c,total,done})=>`
-        <div class="progress-wrap">
-          <div class="progress-meta"><span>${esc(c)}</span><span>${done}/${total} (${Math.round(done/total*100)}%)</span></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(done/total*100)}%"></div></div>
-        </div>`).join('')
-    : '<div class="text-muted">No tasks yet.</div>';
+  const CATS=['Venue','Catering','Decoration','Photography','Attire','Invitations','Music','Transport','Honeymoon','Others'];
+  const cpEl=el('dashCat');
+  const rows=CATS.map(c=>{const ts=S.items.filter(i=>i.category===c); if(!ts.length)return null; const d=ts.filter(i=>i.taskStatus==='Done').length; return{c,t:ts.length,d};}).filter(Boolean);
+  cpEl.innerHTML=rows.length?rows.map(({c,t,d})=>`<div class="prog-wrap"><div class="prog-meta"><span>${esc(c)}</span><span>${d}/${t} (${Math.round(d/t*100)}%)</span></div><div class="prog-bar"><div class="prog-fill pf-rose" style="width:${Math.round(d/t*100)}%"></div></div></div>`).join(''):'<div class="text-muted">No items yet.</div>';
 
   // Upcoming
-  const now   = new Date();
-  const in7   = new Date(now.getTime() + 7*86400000);
-  const upcEl = el('dashUpcoming');
-  const upcoming = S.tasks
-    .filter(t => t.dueDate && t.status!=='Done')
-    .filter(t => { const d=new Date(t.dueDate); return d>=now && d<=in7; })
-    .sort((a,b) => new Date(a.dueDate)-new Date(b.dueDate));
-
-  upcEl.innerHTML = upcoming.length
-    ? upcoming.map(t=>`
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
-          <div style="flex:1;">
-            <div style="font-size:13px;font-weight:500;">${esc(t.name)}</div>
-            <div style="font-size:11px;color:var(--text-muted);">📅 ${fmtDate(t.dueDate)}</div>
-          </div>
-          <span class="badge badge-${(t.priority||'Medium').replace(' ','-')}">${esc(t.priority||'')}</span>
-        </div>`).join('')
-    : '<div class="text-muted">No tasks due in the next 7 days.</div>';
+  const now=new Date(), in7=new Date(now.getTime()+7*86400000);
+  const upcoming=S.items.filter(x=>x.dueDate&&x.taskStatus!=='Done').filter(x=>{const d=new Date(x.dueDate); return d>=now&&d<=in7;}).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
+  const upEl=el('dashUp');
+  upEl.innerHTML=upcoming.length?upcoming.map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(x.name)}</div><div style="font-size:11px;color:var(--muted)">📅 ${fmtDate(x.dueDate)}</div></div><span class="badge b-${x.priority||'Medium'}">${esc(x.priority||'')}</span></div>`).join(''):'<div class="text-muted">No items due in the next 7 days.</div>';
 }
 
-/* ═══════════════════ EXPORT ═══════════════════ */
+/* ── Export ── */
 async function exportJSON() {
-  const data = {
-    exportedAt: new Date().toISOString(),
-    settings: S.settings,
-    tasks: S.tasks, budget: S.expenses,
-    preparation: S.prep, activityLog: S.log
-  };
-  dlFile(
-    JSON.stringify(data, null, 2),
-    `wedding-planner-${today()}.json`,
-    'application/json'
-  );
-  toast('Data exported as JSON! 📥','ok');
-  await addLog('Export','📥','Full data exported as JSON');
+  const data={exportedAt:new Date().toISOString(), settings:S.settings, items:S.items, log:S.log};
+  dlFile(JSON.stringify(data,null,2),`wedding-planner-${toDay()}.json`,'application/json');
+  toast('Exported JSON 📥','ok'); await log('📥','Data exported as JSON');
 }
-
 async function exportCSV() {
-  const hdr = ['Name','Category','Payer','Estimated (₹)','Actual (₹)','Payment Status','Payment Method','Notes'];
-  const rows = S.expenses.map(e => [
-    e.name||'', e.category||'', e.payer||'',
-    e.estimatedAmount||0, e.actualAmount||0,
-    e.paymentStatus||'', e.paymentMethod||'', e.notes||''
-  ]);
-  const tb = S.settings.totalBudget||0;
-  const sp = S.expenses.reduce((a,e)=>a+(parseFloat(e.actualAmount)||0),0);
-  rows.push([]);
-  rows.push(['','','TOTAL BUDGET','',tb,'','','']);
-  rows.push(['','','TOTAL SPENT','',sp,'','','']);
-  rows.push(['','','REMAINING','',tb-sp,'','','']);
-
-  const csv = [hdr,...rows]
-    .map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(','))
-    .join('\n');
-
-  dlFile(csv, `wedding-budget-${today()}.csv`, 'text/csv');
-  toast('Budget exported as CSV! 📊','ok');
-  await addLog('Export','📊','Budget exported as CSV');
+  const hdr=['Name','Category','Priority','Task Status','Due Date','Assigned To','Quantity','Estimated (₹)','Actual (₹)','Payer','Payment Status','Payment Method'];
+  const rows=S.items.map(x=>[x.name||'',x.category||'',x.priority||'',x.taskStatus||'',x.dueDate||'',x.assignedTo||'',x.quantity||'',x.estAmount||0,x.actualAmount||0,x.payer||'',x.payStatus||'',x.payMethod||'']);
+  const tb=S.settings.totalBudget||0, sp=S.items.reduce((a,x)=>a+(parseFloat(x.actualAmount)||0),0);
+  rows.push([]); rows.push(['','','','','','','','TOTAL BUDGET',tb,'','','']); rows.push(['','','','','','','','TOTAL SPENT',sp,'','','']); rows.push(['','','','','','','','REMAINING',tb-sp,'','','']);
+  const csv=[hdr,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  dlFile(csv,`wedding-planner-${toDay()}.csv`,'text/csv');
+  toast('Exported CSV 📊','ok'); await log('📊','Budget exported as CSV');
+}
+function dlFile(content,name,type) {
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([content],{type})),download:name});
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-function dlFile(content, name, type) {
-  const blob = new Blob([content], { type });
-  const a    = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-}
-
-/* ═══════════════════ RESET ═══════════════════ */
+/* ── Reset ── */
 function confirmReset() {
-  confirm2('⚠️','Reset ALL Data',
-    'This will permanently delete EVERYTHING.',
-    'All tasks, expenses, prep items, and activity logs will be erased from Firestore. This is irreversible!',
-    async () => {
-      showLoader(true);
-      try {
-        for (const col of ['tasks','budget','preparation','activity_log']) {
-          const snap  = await db.collection(col).get();
-          const batch = db.batch();
-          snap.docs.forEach(d => batch.delete(d.ref));
-          await batch.commit();
-        }
-        showLoader(false);
-        toast('All data has been reset ⚠️','warn');
-      } catch(e) { showLoader(false); toast('Error resetting data','err'); }
-    }
-  );
-}
-
-/* ═══════════════════ UI HELPERS ═══════════════════ */
-const TITLES = {
-  dashboard:'🏠 Dashboard', tasks:'✅ Tasks & Checklist',
-  budget:'💰 Budget Tracker', preparation:'🛍️ Preparation List',
-  updates:'📋 Updates Feed', settings:'⚙️ Settings'
-};
-
-function go(section) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  el(`sec-${section}`).classList.add('active');
-  document.querySelector(`[data-nav="${section}"]`)?.classList.add('active');
-  el('pageTitle').textContent = TITLES[section]||section;
-  if (window.innerWidth<=768) closeSidebar();
-  el('content')?.scrollTo?.(0,0);
-}
-
-function openSidebar()  { el('sidebar').classList.add('open');  el('sidebarOverlay').classList.add('show'); }
-function closeSidebar() { el('sidebar').classList.remove('open'); el('sidebarOverlay').classList.remove('show'); }
-function openOverlay(id)  { el(id).classList.add('show'); }
-function closeModal(id)   { el(id).classList.remove('show'); }
-
-/* Confirm dialog */
-let _cb = null;
-function confirm2(ico,title,msg,sub,cb) {
-  el('confIco').textContent   = ico;
-  el('confTitle').textContent = title;
-  el('confMsg').textContent   = msg;
-  el('confSub').textContent   = sub;
-  _cb = cb;
-  openOverlay('confirmOverlay');
-}
-el('confBtn').addEventListener('click', () => {
-  closeModal('confirmOverlay');
-  if (_cb) { _cb(); _cb=null; }
-});
-
-/* Close on overlay click */
-document.querySelectorAll('.overlay').forEach(ov => {
-  ov.addEventListener('click', e => {
-    if (e.target===ov && ov.id!=='setupOverlay') closeModal(ov.id);
+  confirm2('⚠️','Reset ALL Data','This will permanently delete everything.','All planner items and activity logs will be erased. Irreversible!', async()=>{
+    showLoader(true);
+    try {
+      for (const col of ['planner','activity_log']) {
+        const snap=await db.collection(col).get(), batch=db.batch();
+        snap.docs.forEach(d=>batch.delete(d.ref)); await batch.commit();
+      }
+      showLoader(false); toast('All data reset ⚠️','warn');
+    } catch(e) { showLoader(false); toast('Error resetting','err'); }
   });
-});
-document.addEventListener('keydown', e => {
-  if (e.key==='Escape')
-    document.querySelectorAll('.overlay.show').forEach(ov => {
-      if (ov.id!=='setupOverlay') closeModal(ov.id);
-    });
-});
+}
 
-/* Toast */
+/* ── UI ── */
+const TITLES={dashboard:'🏠 Dashboard',planner:'📋 Planner',updates:'🕐 Updates Feed',settings:'⚙️ Settings'};
+function go(sec) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el(`sec-${sec}`).classList.add('active');
+  document.querySelector(`[data-nav="${sec}"]`)?.classList.add('active');
+  el('pageTitle').textContent = TITLES[sec]||sec;
+  if (window.innerWidth<=768) closeSB();
+}
+function openSB()  { el('sidebar').classList.add('open');  el('sbOverlay').classList.add('show'); }
+function closeSB() { el('sidebar').classList.remove('open'); el('sbOverlay').classList.remove('show'); }
+function openOverlay(id) { el(id).classList.add('show'); }
+function closeModal(id)  { el(id).classList.remove('show'); }
+
+let _cb=null;
+function confirm2(ico,title,msg,sub,cb) {
+  el('confIco').textContent=ico; el('confTitle').textContent=title;
+  el('confMsg').textContent=msg; el('confSub').textContent=sub;
+  _cb=cb; openOverlay('confirmOverlay');
+}
+el('confBtn').addEventListener('click',()=>{ closeModal('confirmOverlay'); if(_cb){_cb();_cb=null;} });
+document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov&&ov.id!=='setupOverlay')closeModal(ov.id);}));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.overlay.show').forEach(ov=>{if(ov.id!=='setupOverlay')closeModal(ov.id);}); });
+
 function toast(msg, type='ok') {
-  const t   = document.createElement('div');
-  const ico = { ok:'✅', err:'❌', warn:'⚠️' };
-  t.className = `toast ${type}`;
-  t.innerHTML = `<span>${ico[type]||'📢'}</span><span>${msg}</span>`;
+  const t=document.createElement('div'); const ico={ok:'✅',err:'❌',warn:'⚠️'};
+  t.className=`toast ${type}`; t.innerHTML=`<span>${ico[type]||'📢'}</span><span>${esc(msg)}</span>`;
   el('toastWrap').appendChild(t);
-  setTimeout(() => {
-    t.style.transition = 'opacity .3s, transform .3s';
-    t.style.opacity    = '0';
-    t.style.transform  = 'translateX(110%)';
-    setTimeout(()=>t.remove(), 300);
-  }, 3000);
+  setTimeout(()=>{ t.style.cssText='transition:opacity .3s,transform .3s;opacity:0;transform:translateX(110%)'; setTimeout(()=>t.remove(),300); },3000);
 }
-
-/* Connection */
-function setConn(online) {
-  el('connDot').classList.toggle('off', !online);
-  el('connText').textContent = online ? '🟢 Live' : '🔴 Offline';
-  el('offlineBanner').classList.toggle('show', !online);
-}
-
-function showLoader(on) {
-  el('loader').style.display = on ? 'flex' : 'none';
-}
-
+function setConn(on) { el('connDot').classList.toggle('off',!on); el('connTxt').textContent=on?'🟢 Live':'🔴 Offline'; el('offlineBar').classList.toggle('show',!on); }
+function showLoader(on) { el('loader').style.display=on?'flex':'none'; }
 </script>
 </body>
 </html>
